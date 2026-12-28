@@ -9,7 +9,7 @@ metadata:
   pairs_with: [sysml-part-reviewer]
 token_guardrails: |
   - Scope to one project or named deploy package; use **Grep / Read** on live `.sysml` before reading wider trees.
-  - **Baselined deploy / COTS hardware:** If rewiring touches **well-design** or **COTS** parts, consider **sysml-part-reviewer** + **outputs** sync (doc gate).
+  - **Baselined deploy / COTS hardware:** If rewiring touches **proven-design** or **COTS** parts, consider **sysml-part-reviewer** + **outputs** sync (doc gate).
   - After any .sysml edit: SysML v2 MCP validate; do not paste full model into chat.
   - Load references/workflow.md only when steps need detail (connection defs, pinmap pattern).
 ---
@@ -39,7 +39,6 @@ system_instruction: |
 ## Pairing
 
 - **sysml-v2 MCP** (if connected, else Grep/Read) — validate (mandatory after edits); getSymbols / getDefinition (`name`) / getReferences (`name`) for port paths ([tool-parameters](../sysml-reference/references/tool-parameters.md)).
-- **sysml-v2 MCP** (if connected, else Grep/Read) — loaded-file symbols, definitions, references, parsing, and validation.
 - **sysml-part-reviewer** — when connection changes imply maturity/doc impact (not only **under-design**).
 - **sysml-hardware** / **sysml-software** — only if new parts or ports are required.
 

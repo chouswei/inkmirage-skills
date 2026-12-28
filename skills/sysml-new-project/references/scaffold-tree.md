@@ -12,8 +12,6 @@ sysml-models/
 │   ├── deploy-<slug>.sysml
 │   ├── behaviour-<slug>.sysml     # optional
 │   └── root-<slug>.sysml          # always last in config
-├── outputs/
-│   └── README.md
-└── proposals/                     # agent proposals; not SSOT until human Save
+└── outputs/
     └── README.md
 ```

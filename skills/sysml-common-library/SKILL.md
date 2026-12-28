@@ -25,7 +25,7 @@ Rules:
 - After common change: validate + consider grep projects importing the package.
 - Naming: [common-library-naming-detailed.md](references/common-library-naming-detailed.md) and libs/common/README.md.
 - in-house PCBA, network parts and composites: [references/shared-lib-conventions.md](references/shared-lib-conventions.md).
-- Very large common files: [sysml-common-library/SKILL.md](../sysml-common-library/SKILL.md).
+- Very large common files: see **Mode: File scale** below.
 - **De facto modeling** for shared parts (especially `network.sysml`): [sysml-traceability/references/de-facto-modeling.md](../sysml-traceability/references/de-facto-modeling.md) — avoid mixing **physical** and **role** port patterns on the same product class without an explicit `doc` rationale.
 
 **When:** A type should be **reused** across projects in **`sysml-models/libs/common/`** instead of a single **`projects/<name>/`** package.

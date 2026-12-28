@@ -46,7 +46,7 @@ Written with SysML v1 stereotypes; read each as its v2 form from the mapping sec
 - The model does not contain software design decisions it did not have to make.
 
 ## When not
-- Scaffolding a SysMLEdge house tree → [sysmledge](../sysmledge/SKILL.md)
+- Scaffolding a SysMLEdge house tree → [sysml-new-project](../sysml-new-project/SKILL.md)
 - SysMLEdge desk bind or day loop → [sysmledge](../sysmledge/SKILL.md)
 - Reviewing live code against a locked model → [ssot-lock-gap-review](../ssot-lock-gap-review/SKILL.md)
 - Judging whether a modular family is configuration-ready → [sysml-v2-configuration-ready](../sysml-v2-configuration-ready/SKILL.md)

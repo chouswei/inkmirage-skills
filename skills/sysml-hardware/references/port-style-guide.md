@@ -46,4 +46,4 @@ Add port defs to `sysml-models/libs/common/parts/hardware_ports.sysml` (package 
 
 - **Gpio40PinPort** — RPi-style 40-pin: power, i2c, uart, spi0, id, gpio
 - **MikroBusPort** — mikroBUS 16-pin: spi, i2c, uart, power, other
-- **McuHatPort** — Custom (not RPi pinout): spi1..4, hostUart, startOut, resetNOut, memsFclkOut
+- **CustomHeaderPort** — Custom (not RPi pinout): spi, hostUart, enableOut, resetNOut

@@ -59,7 +59,7 @@ Rules:
 
 1. **Ask first** -- Package name, **ID attribute** (`requirementId`), whether work is **new root** or **nested usage** under an existing parent; short names + one-line SHALL each.
 
-2. **Hierarchy first** -- Prefer a **parent usage -> nested child usages** tree (same id prefix family). Flat new peers only when no parent fits. Child ids inherit the parent family (e.g. `PRJ-R-EI-002` -> `PRJ-R-EI-002-IV`). SysML v2 has no **`refine`** / **`derive`** keywords; nested usage or `:>` is the hierarchy, and `#derivation` is a fallback only. Doc prose that says "refines" MUST NOT be treated as a model edge.
+2. **Hierarchy first** -- Prefer a **parent usage -> nested child usages** tree (same id prefix family). Flat new peers only when no parent fits. Child ids inherit the parent family (e.g. `PRJ-R-PMP-002` -> `PRJ-R-PMP-002-FLOW`). SysML v2 has no **`refine`** / **`derive`** keywords; nested usage or `:>` is the hierarchy, and `#derivation` is a fallback only. Doc prose that says "refines" MUST NOT be treated as a model edge.
 
 3. **Conventions** -- [references/requirements-style-guide.md](references/requirements-style-guide.md).
 
@@ -68,7 +68,7 @@ Rules:
 5. **Long doc decomposition (MUST)** -- When a requirement or part needs more than a short SHALL:
    - Keep SSOT in the model `doc` blocks (parent + nested children).
    - **Parent `doc` SHALL stay short:** purpose; SHALL / SHALL NOT list; pointers to nested requirementIds. No plant novel, no first-principles essay, no multi-page TBD catalogue on the parent.
-   - **Long prose MUST live on nested children** -- one topic each (e.g. `...-IV`, `...-ISO`, `...-PHY`, `...-PSU`, `...-FP` for first-principles / analysis). Labelled sections belong on the child that owns that topic.
+   - **Long prose MUST live on nested children** -- one topic each (e.g. `...-FLOW`, `...-NOISE`, `...-MECH`, `...-PWR`, `...-AN` for analysis). Labelled sections belong on the child that owns that topic.
    - MUST NOT treat seven labelled headings in one parent `doc` as done. A sectioned parent novel is still a novel -- split it.
    - MUST NOT duplicate a child SHALL on the parent once the child owns that topic.
    - MUST NOT invent unmodelled rail or setpoint volts from peer equipment or crate catalogs (a catalog **24 V** is not a supply SHALL). Leave those TBD until deploy models them.
@@ -81,7 +81,7 @@ Rules:
 
 8. **Verify + docs** -- **sysml-v2 MCP validate** if connected (else Grep/Read review). Hand off **sysml-traceability** / **sysml-outputs** so **`outputs/**/10-requirements-traceability.md`** (or project equivalent) shows nested requirementIds and satisfy coverage.
 
-**Example (checkable ids):** a drive subsystem -- parent short; nested children `PRJ-R-DRV-002-IV` / `-ISO` / `-PHY` / `-PSU` / `-FP`; `-FP` is analysis-only (no path satisfy by default); 1.5 kV digital isolator; a microcontroller on a shared control bus. MUST NOT invent supply-rail SHALLs.
+**Example (checkable ids):** a pump subsystem -- parent short; nested children `PRJ-R-PMP-002-FLOW` / `-NOISE` / `-MECH` / `-PWR` / `-AN`; `-AN` is analysis-only (no path satisfy by default); a flow range on `-FLOW`; a noise limit on `-NOISE`. MUST NOT invent supply-rail SHALLs.
 
 ## Mode: Stakeholders and use cases
 

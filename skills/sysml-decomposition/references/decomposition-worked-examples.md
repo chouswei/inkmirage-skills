@@ -1,6 +1,6 @@
 # Decomposition worked examples
 
-Loaded on demand from [sysml-decomposition](../SKILL.md).
+Loaded on demand from [sysml-decomposition](../SKILL.md). The firmware and its numbers are invented for illustration.
 
 ## Step 5 detail: refactor monolithic attributes
 
@@ -8,147 +8,123 @@ Move stage-specific attributes from container to respective nested part defs.
 
 **Before:**
 ```sysml
-part def SignalAcquisitionFirmware {
-  attribute sampleRateHz : FrequencyValue = 52600 [SI::Hz];
-  attribute modulationFrequencyHz : FrequencyValue = 1000.0 [SI::Hz];
-  attribute positionUpdateRateHz : FrequencyValue = 10000 [SI::Hz];
+part def VibrationMonitorFirmware {
+  attribute sampleRateHz : FrequencyValue = 8000 [SI::Hz];
+  attribute windowSamples : Integer = 512;
+  attribute warnRmsG : Real = 0.8;
   // ... many more attributes
 }
 ```
 
 **After:**
 ```sysml
-part def SpiAcquisitionStage {
-  attribute sampleRateHz : FrequencyValue = 52600 [SI::Hz];
+part def SensorAcquisitionStage {
+  attribute sampleRateHz : FrequencyValue = 8000 [SI::Hz];
 }
-part def LockInDemodulationStage {
-  attribute referenceFrequencyHz : FrequencyValue = 1000.0 [SI::Hz];
+part def FeatureExtractionStage {
+  attribute windowSamples : Integer = 512;
 }
-part def PositionCalculationStage {
-  attribute positionUpdateRateHz : FrequencyValue = 10000 [SI::Hz];
+part def HealthClassificationStage {
+  attribute warnRmsG : Real = 0.8;
 }
-part def SignalAcquisitionFirmware {
+part def VibrationMonitorFirmware {
   // Container-level only
-  attribute hostUartBaud : Integer = 921600;
-  attribute totalAcquisitionLatencyUs : Integer = 500;
+  attribute systemLatencyTargetMs : Integer = 100;
   // ... nested stages
 }
 ```
 
 **Rationale:** Clearer separation of concerns; easier to reason about stage-specific vs. system-level parameters.
 
-## Example: SignalAcquisitionFirmware Decomposition
+## Example: VibrationMonitorFirmware decomposition
 
-**Before:** Monolithic part with 60+ lines of doc covering 4 stages simultaneously.
+**Before:** Monolithic part with 60+ lines of doc covering 4 stages at once.
 
 **After:**
 ```
-SignalAcquisitionFirmware (container)
-├── SpiAcquisitionStage (input: FourChannelSensorModule; output: RawSamplePort ×4)
-├── LockInDemodulationStage (input: RawSamplePort ×4; output: DemodulatedDataPort ×4)
-├── PositionCalculationStage (input: DemodulatedDataPort ×4; output: PositionDataPort)
-└── DataAggregationStage (input: PositionDataPort + DemodulatedDataPort ×4; output: host-link packet)
+VibrationMonitorFirmware (container)
+├── SensorAcquisitionStage (input: 3-axis accelerometer; output: SampleWindowPort ×3)
+├── FeatureExtractionStage (input: SampleWindowPort ×3; output: FeaturePort ×3)
+├── HealthClassificationStage (input: FeaturePort ×3; output: HealthStatePort)
+└── ReportingStage (input: HealthStatePort + FeaturePort ×3; output: status message)
 ```
 
 Each stage is now **discoverable, reusable, and traceable**.
 
 # Worked example: signal-processing pipeline
 
-Rules:
+## When to use it
 
-max_context_for_references: 8000
+Use it to model **multi-stage signal processing architectures** in SysML v2 where:
 
-## When to Use This Skill
-
-Use this skill to model **multi-stage signal processing architectures** in SysML v2 where:
-
-- **Parallel acquisition threads** read hardware (ADC, sensors, SPI interfaces)
-- **Processing stages** (filtering, demodulation, decimation, calculation) transform data
-- **Synchronization points** exist (e.g., position calc waits for all 4 demod channels)
+- **Acquisition tasks** read hardware (ADC, sensors, serial buses)
+- **Processing stages** (filtering, windowing, feature extraction, classification) transform data
+- **Synchronization points** exist (e.g., classification waits for all 3 axes)
 - **Latency budget** matters (end-to-end timing from input to output)
-- **Thread lifecycle** includes states (idle, armed, sampling, paused, error)
-- **Behavior flows** document per-sample vs. per-cycle processing
+- **Task lifecycle** includes states (idle, armed, processing, paused, error)
+- **Behavior flows** document per-sample vs. per-window processing
 
-**Example:** Lock-in demodulation (an example signal-processing project):
-- 4 parallel SPI acquisition threads @ 52.6 kSa/s
-- Phase accumulator + 3 demodulation algorithms per sample (sin/cos, digital ±0.5, DC offset)
-- 16-sample decimation to 1 kHz output
-- Position calculation waits for all 4 channels, outputs >10 kHz
+**Example:** A pump vibration monitor:
+- 3 accelerometer axes sampled @ 8 kSa/s each
+- 512-sample windows (64 ms), one feature set per window (15.625 per second)
+- RMS, peak and crest factor per axis
+- Classification waits for all 3 axes, then a status message goes out
 
 ## Quick Pattern: 7 Steps
 
-1. **Define thread state machine** (idle → armed → processing → paused → error)
-2. **Create typed inter-stage ports** (RawSamplePort, ProcessedDataPort, OutputPort)
-3. **Define nested part defs** (acquisition, processing, calculation, aggregation stages)
+1. **Define task state machine** (idle → armed → processing → paused → error)
+2. **Create typed inter-stage ports** (SampleWindowPort, FeaturePort, HealthStatePort)
+3. **Define nested part defs** (acquisition, feature, classification, reporting stages)
 4. **Nest instances + connect** (stage1 → stage2 → stage3 data flows)
-5. **Document synchronization** (e.g., "position calc waits for all 4 channels")
-6. **Verify latency budget** (sum per-stage latencies <target)
-7. **Add behavior flow doc** (per-sample processing activity pseudocode)
+5. **Document synchronization** (e.g., "classification waits for all 3 axes")
+6. **Verify latency budget** (sum per-stage latencies < target)
+7. **Add behavior flow doc** (per-window processing activity pseudocode)
 
 ## Architecture Pattern
 
 ```
 Container (top-level)
-├── SpiAcquisitionStage (4× parallel Q1–Q4 threads)
-│   └── Output: RawSamplePort (16-bit ADC per channel)
-├── DemodulationStage (phase accumulator + 3 algorithms)
-│   └── Output: DemodulatedDataPort (amplitude, phase, DC per channel)
-├── PositionCalculationStage (waits all 4 channels)
-│   └── Output: PositionDataPort (x, y, confidence, timestamp)
-└── DataAggregationStage (package for host response)
-    └── Output: SoftwareDataOutPort (response packet)
+├── SensorAcquisitionStage (3 axes, DMA)
+│   └── Output: SampleWindowPort (512 samples per axis)
+├── FeatureExtractionStage (RMS, peak, crest factor)
+│   └── Output: FeaturePort per axis
+├── HealthClassificationStage (waits for all 3 axes)
+│   └── Output: HealthStatePort (state, worst axis, timestamp)
+└── ReportingStage (packages the status message)
+    └── Output: SoftwareDataOutPort
 ```
 
-## Step 1: Define Thread State Machine
+## Step 1: Define Task State Machine
 
-Model individual processing thread lifecycle: `idle` → `armed` → `processing` → `paused`/`error` → recovery.
-
-**State def template** (see REFERENCES for full code):
-- States: idle, armed, processing, paused, error
-- Transitions: init_request, start_signal, pause_request, resume_request, error_recovery
-- Rationale: Formalizes thread lifecycle; enables state transition analysis
+Model the processing task lifecycle: `idle` → `armed` → `processing` → `paused`/`error` → recovery.
 
 ## Step 2: Define Typed Inter-Stage Ports
 
-Create port defs for data flowing between stages (avoid generic `SoftwareDataPort` for cross-stage).
+Create port defs for data flowing between stages (avoid generic `SoftwareDataPort` for cross-stage flow):
 
-**Port template** (see REFERENCES):
-- `RawSamplePort`: 16-bit ADC value (or equivalent)
-- `DemodulatedDataPort`: amplitude (algorithm1/2), phase (1/2), dc_offset
-- `PositionDataPort`: x, y, confidence, timestamp
+- `SampleWindowPort`: window of raw samples
+- `FeaturePort`: rms, peak, crestFactor
+- `HealthStatePort`: state, worstAxis, timestamp
 
-**Rationale:** Typed ports enable traceability ("Who consumes demod data?") and type-safe connections.
+**Rationale:** Typed ports enable traceability ("Who consumes the features?") and type-safe connections.
 
 ## Step 3: Define Processing Stage Part Defs
 
 For each stage, create a part def with:
-- **doc**: role, hardware resources, execution model (sync/async, rates, latency)
-- **attributes**: stage-specific parameters (rates, decimation, filter cutoffs)
+- **doc**: role, hardware resources, execution model (rates, latency)
+- **attributes**: stage-specific parameters (rates, window size, thresholds)
 - **ports**: input/output using typed port defs
-
-**Part template** (see REFERENCES):
-```sysml
-part def AcquisitionStage {
-  // doc: Stage role, hardware, execution model
-  attribute sampleRateHz : FrequencyValue;
-  attribute parallelThreads : Integer;
-  port ch1_out : RawSamplePort;
-  // ... ch2_out, ch3_out, ch4_out
-}
-```
-
-**Rationale:** Each stage as formal part enables modular analysis and resource tracing.
 
 ## Step 4: Create Top-Level Container with Nested Stages
 
-Nest all stages and connect with explicit data flows.
+Nest all stages and connect them with explicit data flows.
 
 ```sysml
 part def Pipeline {
   part stage1 : AcquisitionStage;
-  part stage2 : DemodulationStage;
-  part stage3 : CalculationStage;
-  
+  part stage2 : FeatureStage;
+  part stage3 : ClassificationStage;
+
   connection link12 : SoftwareDataFlow {
     end port source ::> stage1.output;
     end port sink ::> stage2.input;
@@ -161,48 +137,41 @@ part def Pipeline {
 
 ## Step 5: Document Synchronization Points
 
-Add stage attributes for synchronization (e.g., "wait_all_channels"), max wait time, blocking conditions.
-
-**Example:**
 ```sysml
-attribute synchronizationMode : String = "wait_all_channels";
-attribute maxWaitTimeUs : Integer = 50;
+attribute synchronizationMode : String = "wait_all_axes";
+attribute maxWaitTimeMs : Integer = 5;
 ```
 
-**Rationale:** Explicit sync docs enable race condition and deadlock verification.
+**Rationale:** Explicit sync docs enable race condition and deadlock checks.
 
 ## Step 6: Verify Latency Budget
 
-Sum per-stage latencies and verify `totalLatencyUs < systemLatencyTargetUs`.
-
-**Template:**
 ```sysml
-attribute acqLatencyUs : Integer = 19;      // Per sample
-attribute procLatencyUs : Integer = 3;      // Per sample
-attribute calcLatencyUs : Integer = 50;     // Waits all 4
-attribute totalLatencyUs : Integer = 87;    // Verified <500 µs
+attribute windowFillMs : Integer = 64;          // 512 samples at 8 kSa/s
+attribute featureLatencyMs : Integer = 6;
+attribute classificationLatencyMs : Integer = 2;
+attribute reportLatencyMs : Integer = 3;
+attribute totalLatencyMs : Integer = 75;        // < 100 ms target
 ```
 
 ## Step 7: Add Behavior Flow Documentation
 
-Document per-sample processing activity in interconnection markdown (not in SysML).
+Document per-window processing activity in interconnection markdown (not in SysML).
 
-**Pseudocode (for doc markdown):**
 ```
-Per-sample (52.6 kSa/s):
-  1. SPI ISR → read 16-bit sample
-  2. Phase acc += Δφ (2π/16)
-  3. sin/cos demod: I/Q mixing (parallel)
-  4. Digital ±0.5 demod: quantized mixing (parallel)
-  5. DC accum: rolling sum (parallel)
-  6. Every 16 samples: decimation, position calc, aggregation
+Per window (every 64 ms):
+  1. DMA complete → swap sample buffers
+  2. Remove mean per axis
+  3. Compute RMS, peak, crest factor per axis
+  4. When all 3 axes are done: classify health state
+  5. Send status message
 ```
 
 **Rationale:** Behavior flow (separate from structure) clarifies parallelism and synchronization.
 
 ## Validation Checklist
 
-- [ ] Thread state machine defined with all transitions
+- [ ] Task state machine defined with all transitions
 - [ ] Typed ports created (not generic `SoftwareDataPort`)
 - [ ] Each stage part def has role, attributes, input/output ports
 - [ ] Container nests all stages with explicit connections
@@ -212,16 +181,8 @@ Per-sample (52.6 kSa/s):
 
 ## References
 
-See **references/sysml-signal-processing-template.md** for:
-- Full state machine code (all states and transitions)
-- Complete port def templates (RawSamplePort, DemodulatedDataPort, PositionDataPort)
-- Acquisition and processing stage part defs with attributes and ports
-- Top-level container with all nested instances and inter-stage connections
-- Synchronization point examples
-- Latency budget template
-- Lock-in demodulation example
+Full code templates: [sysml-signal-processing-template.md](sysml-signal-processing-template.md).
 
 **Next steps:**
-1. Use **[sysml-decomposition](../../sysml-decomposition/SKILL.md)** for detailed decomposition if starting from monolithic
-2. Use **[sysml-behaviour-generator](../../sysml-behaviour-generator/SKILL.md)** for activity diagrams
-3. Use **[sysml-connections](../../sysml-connections/SKILL.md)** to verify inter-stage data flows
+1. Use **[sysml-behaviour-generator](../../sysml-behaviour-generator/SKILL.md)** for activity diagrams
+2. Use **[sysml-connections](../../sysml-connections/SKILL.md)** to verify inter-stage data flows

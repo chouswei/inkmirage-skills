@@ -14,7 +14,7 @@ Use as a **lint list** during **sysml-refactorer** runs. Not every item applies 
 2. **libs/common** — `parts/`, `connections/`, `composites/`; check **load order** in project `config.yaml` if new files or splits.
 3. **SharedConnections** — `connection def` end port types affect **every** deploy using them.
 4. **Project** — `connections-*.sysml`, `deploy-*.sysml`, `behaviour-*.sysml`, `requirements-*.sysml`.
-5. **Scripts / YAML** — pin maps, `mappings/*.yaml`, `exam_model` assumptions (rare).
+5. **Scripts / YAML** — pin maps, `mappings/*.yaml`, model check script assumptions (rare).
 
 ## De facto / physical port migrations
 
@@ -25,10 +25,9 @@ Use as a **lint list** during **sysml-refactorer** runs. Not every item applies 
 ## After editing
 
 - [ ] **sysml-v2 MCP validate** if connected (else Grep/Read review) on changed sources (or merged snippet if single-document validate).
-- [ ] **exam_model.py** run for **each** affected project name (e.g. `<project-slug>`).
+- [ ] The repo's model check script (if any) run for **each** affected project name (e.g. `<project-slug>`).
 - [ ] **Grep** for stale strings (old port names, old `connection` end paths).
 - [ ] **outputs/*.md** updated if the repo treats them as model-derived views.
 
 ## Optional
 
-- [ ] **`ibd.py`** connection label map for PNG/Mermaid IBD readability.

@@ -36,7 +36,7 @@ package YourProjectName {
   }
 
   item def GroundSignal {
-    doc /* Primary ground (DGND). */
+    doc /* Primary ground. */
   }
 
   item def GroundIsolated {
@@ -86,9 +86,9 @@ package YourProjectName {
 
   port def YourHatConnector1Port {
     doc /*
-      External connector 1 (J1, X1, P1).
+      External connector 1.
       Replace with actual connector label, part number, pin count.
-      Example: "30-pin SPI multiplexer (<connector part number>)."
+      Example: "8-pin SPI sensor header (<connector part number>)."
     */
     // Add port for each signal group or channel
     port channel1 : HardwarePorts::SpiFourPinPort {
@@ -111,17 +111,16 @@ package YourProjectName {
 
   item def ConnectorSignalMap {
     doc /*
-      Connector J1 (30-pin):
-      - Pins 1, 4, 7, 10, 13, 16, 19, 22, 25, 28 = GND
-      - Pin 2 = CS1 (via R18)
-      - Pin 3 = SDI_1 (via R17)
+      Connector J_EX (8-pin, invented example):
+      - Pin 1 = EX_CS_N (via R1)
+      - Pin 2 = EX_SCK (via R3)
       - ... (complete for all pins)
       
       See EAGLE netlist .scr for full connectivity.
     */
-    attribute connectorLabel : String = "J1";
+    attribute connectorLabel : String = "J_EX";
     attribute connectorPartNumber : String = "<connector-part-number>";
-    attribute totalPins : Integer = 30;
+    attribute totalPins : Integer = 8;
   }
 
 }

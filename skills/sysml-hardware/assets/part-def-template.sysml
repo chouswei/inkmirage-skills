@@ -20,7 +20,7 @@ part def {{PartName}} {
 // === With nested port (connector from sysml-hardware) ===
 // part def {{PartName}} {
 //   doc /* ... */
-//   port p1 : HardwarePorts::Gpio40PinPort;   // or MikroBusPort, McuHatPort
+//   port p1 : HardwarePorts::Gpio40PinPort;   // or MikroBusPort, CustomHeaderPort
 //   port powerIn : HardwarePorts::PowerIn5VPort;
 //   ...
 // }

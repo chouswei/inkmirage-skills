@@ -31,11 +31,11 @@ Use this skill when:
 
 - **Monolithic part too large** — Part def has >200 lines of doc, many attributes, unclear responsibilities
 - **Multiple processing stages** — Acquisition → Processing → Output is natural decomposition
-- **Parallel subsystems** — E.g., 4 sensor channels, each with own acquisition + demod pipeline
+- **Parallel subsystems** — E.g., 3 sensor axes, each with its own acquisition + feature pipeline
 - **Explicit data flow matters** — You need to trace "data flows from Stage A to Stage B"
 - **Reusability** — Each nested stage could be reused elsewhere (e.g., Stage1Def in another project)
 
-**Example:** Decomposing SignalAcquisitionFirmware from 60+ lines of monolithic doc into 4 nested stages with explicit inter-stage ports and connections.
+**Example:** Decomposing VibrationMonitorFirmware from 60+ lines of monolithic doc into 4 nested stages with explicit inter-stage ports and connections.
 
 ### Quick Pattern
 
@@ -52,24 +52,24 @@ ContainerPart (top-level)
 
 Read the monolithic part's doc and attributes. Mark natural stage boundaries.
 
-**Example from SignalAcquisitionFirmware:**
+**Example from VibrationMonitorFirmware:**
 
 ```
-Stage 1: SPI Acquisition (52.6 kSa/s)
-  Attributes: sampleRateHz, adcBitsPerSample, parallelThreads
-  Input: FourChannelSensorModule ADC board → Output: Raw 16-bit ADC samples
+Stage 1: Sensor Acquisition (8 kSa/s per axis)
+  Attributes: sampleRateHz, adcBitsPerSample, axisCount
+  Input: 3-axis accelerometer -> Output: 512-sample windows per axis
 
-Stage 2: Lock-In Demodulation (52.6 kSa/s core → 1 kHz)
-  Attributes: referenceFrequencyHz, decimationFactor, algorithmCount
-  Input: Raw samples → Output: Amplitude, phase, DC offset per channel
+Stage 2: Feature Extraction (one result per window)
+  Attributes: windowSamples, featureCount
+  Input: Sample windows -> Output: RMS, peak, crest factor per axis
 
-Stage 3: Position Calculation (>10 kHz output)
-  Attributes: positionUpdateRateHz, confidenceMetric
-  Input: Demodulated data (all 4 channels) → Output: x-y position, confidence
+Stage 3: Health Classification
+  Attributes: warnRmsG, alarmRmsG
+  Input: Features (all 3 axes) -> Output: health state
 
-Stage 4: Data Aggregation
-  Attributes: responseLatencyTargetUs
-  Input: Position + demodulated data → Output: Response packet
+Stage 4: Reporting
+  Attributes: reportLatencyTargetMs
+  Input: Health state + features -> Output: status message
 ```
 
 ### Step 2: Create Typed Port Definitions
@@ -85,13 +85,13 @@ port def StageXToYPort {
 }
 ```
 
-**Naming rule:** `StageName + OutputPort` (e.g., `AcquisitionOutputPort`, `DemodulatedDataPort`).
+**Naming rule:** `StageName + OutputPort` (e.g., `AcquisitionOutputPort`, `FeaturePort`).
 
 ### Step 3: Define Nested Part Defs
 
 For **each** stage, create a part def with:
 - **doc**: clear role, hardware resources, execution model (sync/async, rates, latency)
-- **attributes**: stage-specific parameters (rates, decimation, filter cutoffs, etc.)
+- **attributes**: stage-specific parameters (rates, window sizes, thresholds, etc.)
 - **ports**: input/output using typed port defs from Step 2
 
 **Template:**
@@ -153,10 +153,10 @@ Move stage-specific attributes from the container to the nested part defs; keep 
 
 Verify the nested structure supports answering key questions:
 
-- "Who consumes demodulated data?" → Connections show: position calc + aggregation
-- "What's the latency from raw sample to position output?" → Sum of per-stage latencies
-- "Which stage uses SPI1?" → Acquisition stage attributes + hardware allocation
-- "What happens if demod fails?" → Check error paths in thread state machine
+- "Who consumes the features?" → Connections show: classification + reporting
+- "What's the latency from a full window to the status message?" → Sum of per-stage latencies
+- "Which stage uses the sensor bus?" → Acquisition stage attributes + hardware allocation
+- "What happens if feature extraction fails?" → Check error paths in thread state machine
 
 Check with the sysml-v2 MCP if connected (`getReferences` on an inter-stage port should return its consumers; `getDefinition` on a stage returns its attributes and ports), else Grep/Read.
 
@@ -188,10 +188,10 @@ See **references/nested-structure-examples.md** for:
 - Complete top-level container with nested instances and inter-stage connections
 - Before/after refactoring example (60+ line monolithic → 4 nested stages)
 - Traceability verification queries (getReferences, getDefinition in SysML MCP)
-- A SignalAcquisitionFirmware decomposition
+- A VibrationMonitorFirmware decomposition
 
 **Next:** Use the signal-processing worked example (above link) for thread states and latency verification, or **[sysml-connections](../sysml-connections/SKILL.md)** to verify inter-stage data flows.
 
 ## Worked example: signal-processing pipeline
 
-The full worked example (SignalAcquisitionFirmware before/after tree, and the 7-step multi-stage DSP pipeline with thread states, inter-stage ports, sync points, latency budget and checklist) is in [references/decomposition-worked-examples.md](references/decomposition-worked-examples.md). Load it only when the user's part is a multi-stage processing pipeline.
+The full worked example (VibrationMonitorFirmware before/after tree, and the 7-step multi-stage DSP pipeline with thread states, inter-stage ports, sync points, latency budget and checklist) is in [references/decomposition-worked-examples.md](references/decomposition-worked-examples.md). Load it only when the user's part is a multi-stage processing pipeline.

@@ -51,6 +51,6 @@ token_guardrails: |
 
 - **sysml-software** — software parts that host behaviour.
 - **sysml-connections** — logical software connections when behaviour drives data flow.
-- **sysml-requirements** — refine/derive commissioning or power-cycle children.
+- **sysml-requirements** — nested usage or `:>` commissioning or power-cycle children.
 
 **Repo:** [sysml-modeling-workflow](../sysml-modeling-workflow/SKILL.md) · Example: the target project's `behaviour-*.sysml`

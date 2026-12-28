@@ -100,6 +100,6 @@ individual part def unit_SN_001 :> ConfigurationA;
 ## When not
 - Handing the system model to software or UML → [sysml-software-handover](../sysml-software-handover/SKILL.md)
 - Reviewing live code against a locked model → [ssot-lock-gap-review](../ssot-lock-gap-review/SKILL.md)
-- Scaffolding a SysMLEdge house tree, or desk bind / day loop → [sysmledge](../sysmledge/SKILL.md)
+- Scaffolding a SysMLEdge house tree, or desk bind / day loop → [sysml-new-project](../sysml-new-project/SKILL.md)
 
 If the SysML task is unclear, start at [sysml-routing](../sysml-routing/SKILL.md).

@@ -27,24 +27,24 @@ Rules:
 1. **Ask first** — If missing: part name, role (thread/state-machine/service/composite), ports (names and types), optional attributes (rate, baud), nested parts for composites — ask user. One short question per gap.
 2. Load `references/part-style-guide.md` for naming, structure, and attribute patterns.
 3. Load `assets/part-def-template.sysml` for required structure.
-4. Ensure port and connection types exist (use sysml-software first if needed).
+4. Ensure port and connection types exist (use Mode: Software port first if needed).
 5. Fill template; part def must appear; doc, ports, and optional attributes required.
 6. Return **only** the completed SysML part definition(s) (ready to insert into deploy package) unless user asked for commentary.
 
 ### Pairing
 
 - **sysml-part-reviewer** — before changing baselined or unclear-maturity software parts.
-- **sysml-software** — port and connection types before this part def.
-- **sysml-software** — logical payloads on software ports when needed.
+- **Mode: Software port** — port and connection types before this part def.
+- **Mode: Flow item** — logical payloads on software ports when needed.
 - **sysml-traceability** — software to hardware after deploy shape exists.
-- **sysml-outputs** — after **well-design** changes when the project keeps behaviour/deploy docs in `outputs/`.
+- **sysml-outputs** — after **proven-design** changes when the project keeps behaviour/deploy docs in `outputs/`.
 
 ### Inputs to gather
 
-- **Part name** (e.g. CameraThread, SensorThread, ApplicationStateMachine)
+- **Part name** (e.g. LoggerThread, SensorThread, ApplicationStateMachine)
 - **Role** — thread, state machine, service, composite
 - **Ports** — name, type (e.g. SoftwareDataOutPort, StateCommandInPort), direction
-- **Attributes** (optional) — e.g. imageRateHz, positionUpdateRateHz, hostUartBaud
+- **Attributes** (optional) — e.g. logRateHz, sampleRateHz, hostUartBaud
 - **Nested parts** (for composites) — member names and types, connections between them
 
 ### Post-generation
@@ -106,7 +106,7 @@ Rules:
 
 - **sysml-connections** — when new items accompany new **connection def** or port typing.
 - **sysml-behaviour-generator** — **`in item` / `out item`** on actions in behaviour packages.
-- **sysml-software** — logical software flow types before binding items to software ports (project convention).
-- **sysml-part-reviewer** — when items are tied to **well-design** or **COTS** interfaces; changing shared **FlowItems** may need the doc gate (often **well-design**).
+- **Mode: Software port** — logical software flow types before binding items to software ports (project convention).
+- **sysml-part-reviewer** — when items are tied to **proven-design** or **COTS** interfaces; changing shared **FlowItems** may need the doc gate (often **proven-design**).
 
 **Repo:** house `sysml-models/libs/common/parts/flow_items.sysml` · `sysml-common-library`

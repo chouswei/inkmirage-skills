@@ -11,7 +11,6 @@ Check these paths. Record present or missing. Do not create missing paths in thi
 | `.gitmodules` | Present only when the tree has submodules |
 | `sysml-models/config.yaml` | Load order |
 | `sysml-models/models/` | Model files. Working model only when unbound or repo-based |
-| `sysml-models/proposals/` | Agent proposals. Not SSOT |
 | `sysml-models/outputs/` | Derived. Not the model SSOT |
 | `parts/` | Implementation. Align after the working model |
 | `.cursor/skills/` or `.claude/skills/` | Optional tree overlay |

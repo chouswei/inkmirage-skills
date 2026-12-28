@@ -9,13 +9,13 @@ description: Full SysML code templates for thread state machines, port definitio
 
 ```sysml
 state def ProcessingThreadLifecycle {
-  doc /* State machine for processing thread */
+  doc /* State machine for processing task */
   
   state idle;          // Not started or suspended
   state armed {        // Ready; resource initialized
     doc /* Ready to start; hardware configured */
   }
-  state processing {   // Actively executing (sampling / demodulating / calculating)
+  state processing {   // Actively executing (sampling / extracting / classifying)
     doc /* Processing samples or data; main loop active */
   }
   state paused {       // Suspended (power down or wait condition)
@@ -50,26 +50,23 @@ state def ProcessingThreadLifecycle {
 ## Full Port Definitions
 
 ```sysml
-port def RawSamplePort {
-  doc /* Raw ADC sample from acquisition stage */
-  out sample : Integer;  // 16-bit ADC value or similar
+port def SampleWindowPort {
+  doc /* One window of raw samples for one axis */
+  out samples : Integer[512];
 }
 
-port def DemodulatedDataPort {
-  doc /* Demodulated output with amplitude, phase, and DC baseline */
-  out amplitude_algorithm1 : Real;   // e.g., sin/cos amplitude
-  out phase_algorithm1 : Real;       // e.g., sin/cos phase
-  out amplitude_algorithm2 : Real;   // e.g., digital ±0.5 amplitude
-  out phase_algorithm2 : Real;       // e.g., digital ±0.5 phase
-  out dc_offset : Integer;           // DC baseline (16-sample sum >> 4)
+port def FeaturePort {
+  doc /* Features computed from one window */
+  out rms : Real;
+  out peak : Real;
+  out crestFactor : Real;
 }
 
-port def PositionDataPort {
-  doc /* Calculated position output */
-  out x : Real;             // X-axis position estimate
-  out y : Real;             // Y-axis position estimate
-  out confidence : Real;    // SNR or lock status metric
-  out timestamp : Long;     // Sample timestamp for sync
+port def HealthStatePort {
+  doc /* Classification result */
+  out state : String;       // ok, warn, alarm
+  out worstAxis : String;
+  out timestamp : Integer;
 }
 ```
 
@@ -78,52 +75,40 @@ port def PositionDataPort {
 ```sysml
 part def AcquisitionStage {
   doc /*
-    Stage 1: Continuous hardware data acquisition (samples, sensor reads, etc.).
-    
-    Role: N parallel threads read raw data from hardware interface at specified sample rate.
-    Hardware: SPI/I2C/ADC peripheral, GPIO, DMA channels.
-    Execution: Interrupt-driven or DMA-based; continuous, non-blocking.
-    Output: Raw data samples → processing stage.
+    Stage 1: Continuous data acquisition.
+    Role: read each accelerometer axis at the specified sample rate.
+    Hardware: sensor bus, DMA.
+    Execution: DMA-based; continuous, non-blocking.
+    Output: sample windows to the feature stage.
   */
-  attribute sampleRateHz : FrequencyValue = 52600 [SI::Hz];
-  attribute dataBitsPerSample : Integer = 16;
-  attribute parallelThreads : Integer = 4;  // e.g., Q1, Q2, Q3, Q4
-  
-  // One port per parallel channel
-  port ch1_out : RawSamplePort;
-  port ch2_out : RawSamplePort;
-  port ch3_out : RawSamplePort;
-  port ch4_out : RawSamplePort;
+  attribute sampleRateHz : FrequencyValue = 8000 [SI::Hz];
+  attribute windowSamples : Integer = 512;
+  attribute axisCount : Integer = 3;
+
+  port x_out : SampleWindowPort;
+  port y_out : SampleWindowPort;
+  port z_out : SampleWindowPort;
 }
 ```
 
 ## Full Processing Stage Part Def
 
 ```sysml
-part def ProcessingStage {
+part def FeatureStage {
   doc /*
-    Stage N: Transform and combine data from previous stage.
-    
-    Role: Apply algorithms (filtering, demodulation, etc.) to input data.
-    Execution: Parallel per-sample or per-batch; synchronized via shared state (phase accumulator, etc.).
-    Synchronization: Waits for all input channels before output.
-    Output: Processed data → next stage or final output.
+    Stage 2: Reduce each sample window to a few features.
+    Execution: one pass per window.
+    Output: features to the classification stage.
   */
-  attribute processingRateHz : FrequencyValue = 1000.0 [SI::Hz];  // After decimation
-  attribute algorithmCount : Integer = 3;  // e.g., sin/cos, digital, DC
-  attribute decimationFactor : Integer = 16;  // Input rate / output rate
-  
-  // Input ports (one per channel)
-  port ch1_in : RawSamplePort;
-  port ch2_in : RawSamplePort;
-  port ch3_in : RawSamplePort;
-  port ch4_in : RawSamplePort;
-  
-  // Output ports
-  port ch1_out : DemodulatedDataPort;
-  port ch2_out : DemodulatedDataPort;
-  port ch3_out : DemodulatedDataPort;
-  port ch4_out : DemodulatedDataPort;
+  attribute featureCount : Integer = 3;
+
+  port x_in : SampleWindowPort;
+  port y_in : SampleWindowPort;
+  port z_in : SampleWindowPort;
+
+  port x_out : FeaturePort;
+  port y_out : FeaturePort;
+  port z_out : FeaturePort;
 }
 ```
 
@@ -133,47 +118,38 @@ part def ProcessingStage {
 part def SignalProcessingPipeline {
   doc /*
     Top-level container orchestrating all processing stages.
-    
-    Stages: (1) Acquisition → (2) Processing → (3) Calculation → (4) Aggregation
-    
-    Data flow: Raw samples flow through each stage with typed inter-stage ports.
-    Synchronization: Shared phase accumulator (if applicable) synchronizes all stages.
-    Latency budget: <500 µs end-to-end from acquisition input to final output.
+    Stages: (1) Acquisition, (2) Features, (3) Classification, (4) Reporting.
+    Latency budget: <100 ms from the first sample of a window to the status message.
   */
-  
-  // Nested stage instances
+
   part acquisitionStage : AcquisitionStage;
-  part processingStage : ProcessingStage;
-  part calculationStage : CalculationStage;
-  part aggregationStage : AggregationStage;
-  
-  // Top-level attributes
-  attribute systemLatencyTargetUs : Integer = 500;
-  attribute endToEndSampleLatency : Integer = 4;  // <5 samples latency
-  
-  // Top-level output port
+  part featureStage : FeatureStage;
+  part classificationStage : ClassificationStage;
+  part reportingStage : ReportingStage;
+
+  attribute systemLatencyTargetMs : Integer = 100;
+
   port finalOutput : SoftwareDataOutPort;
-  
-  // Inter-stage connections (explicit data flow)
-  connection linkAcqToProc_Ch1 : SoftwareDataFlow {
-    end port source ::> acquisitionStage.ch1_out;
-    end port sink ::> processingStage.ch1_in;
+
+  connection linkAcqToFeature_X : SoftwareDataFlow {
+    end port source ::> acquisitionStage.x_out;
+    end port sink ::> featureStage.x_in;
   }
-  // ... repeat for Ch2, Ch3, Ch4
-  
-  connection linkProcToCalc_Ch1 : SoftwareDataFlow {
-    end port source ::> processingStage.ch1_out;
-    end port sink ::> calculationStage.ch1_in;
+  // ... repeat for Y and Z
+
+  connection linkFeatureToClass_X : SoftwareDataFlow {
+    end port source ::> featureStage.x_out;
+    end port sink ::> classificationStage.x_in;
   }
-  // ... repeat for Ch2, Ch3, Ch4
-  
-  connection linkCalcToAgg : SoftwareDataFlow {
-    end port source ::> calculationStage.output;
-    end port sink ::> aggregationStage.input;
+  // ... repeat for Y and Z
+
+  connection linkClassToReport : SoftwareDataFlow {
+    end port source ::> classificationStage.output;
+    end port sink ::> reportingStage.input;
   }
-  
-  connection linkAggToFinal : SoftwareDataFlow {
-    end port source ::> aggregationStage.output;
+
+  connection linkReportToFinal : SoftwareDataFlow {
+    end port source ::> reportingStage.output;
     end port sink ::> finalOutput;
   }
 }
@@ -182,45 +158,24 @@ part def SignalProcessingPipeline {
 ## Synchronization Point Example
 
 ```sysml
-part def PositionCalculationStage {
+part def ClassificationStage {
   doc /*
-    ...
-    Synchronization: Single thread waits for all four demodulated inputs (Ch1, Ch2, Ch3, Ch4).
-    Blocking condition: Holds until all four DemodulatedDataPort outputs are ready.
-    Output: Released after geometry calculation (~50 µs after last demod input arrives).
+    Synchronization: waits for the features of all three axes (X, Y, Z).
+    Blocking condition: holds until all three FeaturePort outputs are ready.
   */
-  attribute synchronizationMode : String = "wait_all_channels";
-  attribute maxWaitTimeUs : Integer = 50;
+  attribute synchronizationMode : String = "wait_all_axes";
+  attribute maxWaitTimeMs : Integer = 5;
 }
 ```
 
 ## Latency Budget Template
 
 ```sysml
-attribute acquisitionLatencyUs : Integer = 19;      // Per sample @ 52.6 kSa/s
-attribute processingLatencyUs : Integer = 3;        // Per sample, all 3 algorithms
-attribute decimationLatencyUs : Integer = 10;       // 16-sample window
-attribute calculationLatencyUs : Integer = 50;      // Waits for all 4 inputs
-attribute aggregationLatencyUs : Integer = 5;       // Package for output
-attribute totalLatencyUs : Integer = 87;            // <500 µs target; verified ✓
+attribute windowFillMs : Integer = 64;          // 512 samples at 8 kSa/s
+attribute featureLatencyMs : Integer = 6;
+attribute classificationLatencyMs : Integer = 2;
+attribute reportLatencyMs : Integer = 3;
+attribute totalLatencyMs : Integer = 75;        // < 100 ms target
 ```
 
-**Verification:** Ensure `totalLatencyUs < systemLatencyTargetUs`.
-
-## Example: lock-in demodulation
-
-An example signal-processing project models a complete signal processing pipeline:
-
-```
-SignalAcquisitionFirmware (top-level)
-├── SpiAcquisitionStage: 4× SPI1–4 @ 52.6 kSa/s
-├── LockInDemodulationStage: phase accumulator + 3 algorithms → 1 kHz
-├── PositionCalculationStage: waits all 4 channels → >10 kHz output
-└── DataAggregationStage: host-link response packets
-```
-
-**Thread states:** Q1–Q4 acquisition threads follow `AcquisitionThreadLifecycle` (idle → armed → sampling ↔ paused → error)  
-**Ports:** `RawSamplePort`, `DemodulatedDataPort`, `PositionDataPort` enable typed data flow  
-**Latency:** <500 µs end-to-end verified  
-**Behavior:** Per-sample phase update, 3-algorithm parallelism, 16-sample decimation documented in the model  
-
+**Verification:** Ensure `totalLatencyMs < systemLatencyTargetMs`.

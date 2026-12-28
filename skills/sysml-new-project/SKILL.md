@@ -54,7 +54,7 @@ For ambiguous scope or a roadmap, plan with the user first, or state planning **
 Copy this checklist and track progress:
 
 ```
-- [ ] 1. Create model root + models/ + outputs/ (+ proposals/ on house tree)
+- [ ] 1. Create model root + models/ + outputs/
 - [ ] 2. config.yaml (OMG chain + project model_files, root last)
 - [ ] 3. connections-*.sysml (if deploy has links)
 - [ ] 4. requirements-*.sysml (optional but typical)
@@ -98,7 +98,6 @@ Typical order: `connections` -> `requirements` -> `deploy` -> `behaviour` -> `ro
 
 - **Project README:** purpose, model file table (file -> package), validate commands, req ID table if any.
 - **outputs/README.md:** model-first note, pointer to **sysml-outputs**.
-- **proposals/README.md** (house tree): agents propose only; human Save is SSOT. See **sysml-modeling-workflow**.
 
 Do **not** put project docs under repo `docs/` when the repo defines a separate outputs location.
 
@@ -118,7 +117,7 @@ sysml-v2 MCP validate if connected (else Grep/Read review) on edited files. Afte
 
 | need | skill |
 |------|-------|
-| SysMLEdge day loop / propose-only | `sysml-modeling-workflow` |
+| SysMLEdge day loop / staging | `sysml-modeling-workflow` |
 | system design report `outputs/` | `sysml-outputs` |
 | custom PCBA `hardware/` | the repo's PCBA workflow, when present |
 | shared part `libs/common/` | `sysml-common-library` |
@@ -150,9 +149,9 @@ Use **`git mv`** for folder and `*-*.sysml` files; update `config.yaml`, README 
 
 4. **Edit** — Reorder **`model_files`** or add **`private import`** in **`root-*.sysml`** / package file per project conventions; keep paths correct relative to **`model_dir`**.
 
-5. **Verify** — sysml-v2 MCP validate if connected (else Grep/Read review); the repo's model check script (for example `exam_model.py --project <slug>`) if it has one.
+5. **Verify** — sysml-v2 MCP validate if connected (else Grep/Read review); the repo's model check script if it has one.
 
-6. **Escalate** — If structure is missing (no root package, empty project): hand off to **sysml-new-project**.
+6. **Escalate** — If structure is missing (no root package, empty project): use **Mode: Scaffold**.
 
 **Cross-file renames / splits:** Unresolved symbols may be **stale paths** or **missing imports** after a refactor — pair with **sysml-refactorer** when the root cause is coordinated renames, not **`model_files`** order alone.
 

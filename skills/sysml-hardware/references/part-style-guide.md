@@ -7,7 +7,7 @@ Hardware part definitions (development boards, HATs, modules, breakout boards, c
 ## Naming
 
 - **Part defs:** PascalCase — OTS by product name (RaspberryPi5, ExampleSbcKit, ExampleMcuBoard); custom/in-house by descriptive name + optional ID (ExampleBreakoutHat, ExampleFrontEndA1)
-- **Ports:** camelCase (powerIn, p1, ethernet, gpio40p, hatInterface)
+- **Ports:** camelCase (powerIn, p1, ethernet, gpio40p, header)
 - **Attributes:** camelCase (productCategory, partNumber, currentDraw5VMax, formFactor)
 
 See common-library-naming-detailed.md (skill `sysml-common-library`) §4, §5.
@@ -36,7 +36,7 @@ See common-library-naming-detailed.md (skill `sysml-common-library`) §4, §5.
 Power: PowerIn5VPort, PowerOut5VPort, PowerIn12VPort, PowerOut12VPort, PowerIn3V3Port, PowerOut3V3Port  
 Bus: SpiPort, I2cTwoPinPort, UartTwoPinPort, QwiicPort, PcieBusPort, EthernetPort  
 Headers: Gpio40PinPort, MikroBusPort, GpioPassThroughPort, GpioExpansionPort  
-Custom: McuHatPort (for MCU-board-on-HAT)
+Custom: CustomHeaderPort (for a project-specific board header)
 
 ## Structure (simple part)
 
@@ -55,7 +55,7 @@ part def XxxBoard {
 
 - Nested ports with project-specific port defs (e.g. BreakoutComputeInPort) or inline nesting
 - Power in/out, enable GPIOs
-- Optional internal parts (e.g. ad9833) and connections
+- Optional internal parts (e.g. a fan driver) and connections
 
 ## Output location
 
@@ -65,5 +65,5 @@ part def XxxBoard {
 ## Examples (reference)
 
 - **ExampleSbcKit** — compute board: p1, ethernet, mikrobus, powerIn
-- **ExampleBreakoutHat** — custom HAT: computeIn, actuatorOut, mcu, sensorOut, powerIn/Out, powerEnable*
-- **SensorAcquisitionMcu** — MCU type: hatInterface (McuHatPort), hostI2c
+- **ExampleBreakoutHat** — custom HAT: computeIn, fanOut, mcu, sensorOut, powerIn/Out, powerEnable*
+- **SensorMcu** — MCU type: header (CustomHeaderPort), hostI2c

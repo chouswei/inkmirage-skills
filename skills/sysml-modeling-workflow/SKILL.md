@@ -2,9 +2,9 @@
 name: sysml-modeling-workflow
 description: >-
   Load first for any SysML v2 modeling session in a model-based repo: before editing .sysml files,
-  querying or proposing on a SysMLEdge desk, starting a new modeling chat, or when unsure which SysML
+  querying or staging changes on a SysMLEdge desk, starting a new modeling chat, or when unsure which SysML
   skill to use next. Covers the source-of-truth rule (repo files vs SysMLEdge desk), the session
-  preflight, the turn sequence, the SysMLEdge product MCP, optional MemNet working memory, parallel
+  preflight, the turn sequence, the SysMLEdge product MCP, parallel
   workers, and routing to the other sysml-* skills.
 metadata:
   pattern: pipeline
@@ -13,7 +13,7 @@ metadata:
   pairs_with: [sysml-new-project, sysml-requirements, sysml-traceability, sysml-hardware, sysml-software, sysml-connections, sysml-behaviour-generator, sysml-decomposition, sysml-common-library, sysml-ecad-alignment, sysml-outputs, sysml-refactorer, sysml-part-reviewer]
 token_guardrails: |
   - Decide the source of truth from the open repo's README.md before any edit (rule below). Do not guess it from the folder name.
-  - Bound desk: query and propose on the SysMLEdge desk; never invent structure from local files. Repo-based or unbound: edit .sysml files first.
+  - Bound desk: query and stage on the SysMLEdge desk; never invent structure from local files. Repo-based or unbound: edit .sysml files first.
   - Read narrowly: Grep for the symbol, then Read about +/-15 lines around it. Do not read a whole deploy-*.sysml every turn.
   - After any .sysml edit, validate with the sysml-v2 MCP if connected, else review the edit with Grep/Read.
   - Route to one specialist sysml-* skill per turn for depth; do not paste sibling skill bodies.
@@ -30,13 +30,13 @@ The open repo's `README.md` states the model kind: **repo-based** or **SysMLEdge
 
 | Situation | Working model (SSOT) | How to change it |
 |-----------|----------------------|------------------|
-| README says SysMLEdge-based, and `rev_status` for this project shows `working_ssot=graph` (bound) | The SysMLEdge desk | `rev_status` / `ask` / `gql` / `pin_map`, then `propose`. A human Saves. Files under `sysml-models/` are the backup after Save. |
+| README says SysMLEdge-based, and `rev_status` for this project shows `working_ssot=graph` (bound) | The SysMLEdge desk | `rev_status` / `ask` / `gql` / `pin_map`, then `stageEdit` / `stageDelta`. A human Saves. Files under `sysml-models/` are the backup after Save. |
 | README says repo-based | Files under `sysml-models/` | Edit `sysml-models/models/*.sysml`, validate, then sync outputs and `parts/**`. |
 | SysMLEdge-based but unbound, or `rev_status` errors | Files under `sysml-models/` until a human `openProject` sticks | Edit files; do not pretend graph reads succeeded. |
 | README has no SSOT line | Unknown | Record the gap and ask the user. |
 
 - **Desk identity:** read `project.toml`. If `[project].desk_id` is set, that is the desk to bind and query; otherwise use `[project].name` as the projectId. Never invent a projectId or desk id.
-- Do not skip the desk because the graph lags the files. Do not treat MemNet working memory as a model SSOT.
+- Do not skip the desk because the graph lags the files. Do not treat agent memory as a model SSOT.
 - If the open repo's `AGENTS.md` names a different model root, follow it. Repo-open checks (submodules, `project.toml`, layout) live in **sysml-new-project** (open-gate mode).
 
 ## 2. Session preflight
@@ -60,55 +60,28 @@ Steps:
 
 | Step | Action |
 |------|--------|
-| 1 | Optional working memory: if a MemNet MCP is connected, probe it (`serve_status`) and pull the campaign map (step 2). If it is down or absent, skip steps 2 and 6. |
-| 2 | `pin_map(kind='TSK', locators=['goal=TSK_model_<short>'], depth=2, max_rows=50)` on the catalog session; if the map carries `session=`, read that interior next. |
-| 3 | Locate the symbol. Bound desk: product `gql` / `ask`, then `propose`. Repo-based or unbound: Grep, then Read about +/-15 lines at the symbol and edit `models/*.sysml`. |
-| 4 | Validate with the sysml-v2 MCP if connected, else review the edit with Grep/Read. Repeat until clean. |
-| 5 | If outputs exist and structure changed: **sysml-outputs**. Long requirement `doc`: **sysml-requirements** decomposition gate first. |
-| 6 | If MemNet is up: `mutate` the delta (new or changed atoms, refreshed `SYM.line`). |
-
-Skip step 6 for comment- or whitespace-only edits, when MemNet is down, or when the user only asked a question.
+| 1 | Locate the symbol. Bound desk: `gql` / `ask`. Repo-based or unbound: Grep, then Read about +/-15 lines at the symbol. |
+| 2 | Change it. Bound desk: `stageEdit` or `stageDelta`, first with `dryRun: true`. Repo-based or unbound: edit `models/*.sysml`. |
+| 3 | Validate. Bound desk: `validateModel` once on the staged proposal. Files: the sysml-v2 MCP if connected, else review with Grep/Read. |
+| 4 | If outputs exist and structure changed: **sysml-outputs**. Long requirement `doc`: **sysml-requirements** decomposition gate first. |
 
 Read budget: Grep once per unknown symbol; do not re-grep names already on the map; do not treat an MCP workspace URI index as the model SSOT.
-
-### MemNet construct map (when MemNet is used)
-
-Files (or the bound desk) hold structure and satisfy links. MemNet holds atomised relatives between turns. Use shaped `pin_map` reads and openCypher-shaped `mutate` writes; cue by labels and properties (`goal`, `name`, `qname`, `path`, `requirementId`), not nickname ids.
-
-| SysML v2 | Node label | Typical rels |
-|----------|------------|--------------|
-| part def/usage | `:PRT` | `:declaredIn`, `:inFile`, `:hasPort` |
-| port def/usage | `:POR` | `:typedBy`, port-port `:BIND` |
-| connection / link | `:CON` | `:connects`, `:typedBy` |
-| requirement | `:REQ` | -- |
-| item / flow item | `:ITM` | `:flowOf` |
-| state / action / calc | `:BEH` | `:declaredIn` |
-| satisfy / allocate | rel only | `:satisfies` / `:allocates` |
-| `.sysml` file / locator | `:MOD` / `:SYM` | `:inFile` |
-
-```cypher
-MATCH (t:TSK {goal: $goal})
-CREATE (p:PRT {name: 'Pdu', kind: 'partUsage'})-[:hasPort]->(por:POR {name: 'pwr_in', kind: 'portUsage', dir: 'in'})
-CREATE (p)-[:satisfies]->(:REQ {requirementId: $req})
-```
-
 
 ## 4. The SysMLEdge MCP
 
 Product MCP `sysmledge` (namespace `user-sysmledge` in Cursor; whatever name your client gives it elsewhere). The URL lives in the MCP config only.
 
-- Allowlist: `rev_status`, `ask`, `gql`, `pin_map`, `propose`. `openProject` and `closeProject` are human-gated.
-- Graph write is `propose` only. The agent never finishes Save. `propose` is not Save.
-- Every structural read carries `rev.sha` and `rev.stale`. After a human Save, the SysMLEdge MCP must show STALE until reproject.
-- Proposals go under `sysml-models/proposals/<id>/` (`PATCH.md` + `delta.sysml`); see [references/day-loop.md](references/day-loop.md) and [assets/proposal-stub.md](assets/proposal-stub.md).
-- MemNet is the engine under the desk, not the SysMLEdge MCP. Never use MemNet for product queries.
+- Reads: `rev_status`, `ask`, `gql`, `pin_map`. Staging: `stageEdit` / `stageDelta`, then `validateModel`. `openProject`, `closeProject` and `saveDesk` are human-gated.
+- Staging is not a Save. Call `saveDesk` only after the human's own yes in chat; [sysmledge](../sysmledge/SKILL.md) gives the exact steps.
+- Every structural read carries `rev.sha` and `rev.stale`. While `rev.stale` is true, staging and saving are refused; see [references/day-loop.md](references/day-loop.md).
+- Query the product through the SysMLEdge MCP only.
 - Do not use a local tunnel in place of the SysMLEdge MCP. No secrets or tokens in skills or prompts.
 
 Day loop:
 
 ```
-bound desk:          rev_status / gql / ask -> propose -> human Save -> sync sysml-models/ backup
-repo-based/unbound:  edit .sysml -> validate -> outputs / parts -> human Save -> reproject if a desk exists
+bound desk:          rev_status / gql / ask -> stage -> validateModel -> human-approved saveDesk -> sync sysml-models/ backup
+repo-based/unbound:  edit .sysml -> validate -> outputs / parts -> human review -> reproject if a desk exists
 ```
 
 ## 5. Parallel workers
@@ -116,9 +89,8 @@ repo-based/unbound:  edit .sysml -> validate -> outputs / parts -> human Save ->
 When a coordinator runs several workers or sub-agents on one model:
 
 1. Put the SysMLEdge MCP (`sysmledge`) and `projectId@rev` in every worker prompt.
-2. Workers use the product allowlist only for model queries and proposals; a MemNet MCP, if present, is for session housekeeping only.
-3. Do not run MemNet in-process across workers; use a shared server.
-4. After a human Save, the SysMLEdge MCP must show `rev.stale=true` until reproject.
+2. Workers use the product allowlist only for model queries and staging.
+3. After a human Save, the SysMLEdge MCP must show `rev.stale=true` until reproject.
 
 ## 6. Routing (one specialist per turn)
 

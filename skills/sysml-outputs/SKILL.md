@@ -45,7 +45,7 @@ This skill should help the report read cleanly, not just stay mechanically synce
 
 **Pairing:** For long-form **`outputs/*.md`** structure, TOC, and section order, follow the repo's own report template if it has one. For **split** system design packs (**hub + section files**), sync **every** section file after deploy edits.
 
-**Interconnection / IBD-style Mermaid:** See **[sysml-outputs](../sysml-outputs/SKILL.md)** (canonical pipeline) and **[references/interconnection-mermaid.md](references/interconnection-mermaid.md)** (layout quick ref). The open repo's own Mermaid rules also apply.
+**Interconnection / IBD-style Mermaid:** See **Mode: Interconnection Mermaid** (canonical pipeline) and **[references/interconnection-mermaid.md](references/interconnection-mermaid.md)** (layout quick ref). The open repo's own Mermaid rules also apply.
 
 ### Pipeline
 
@@ -55,7 +55,7 @@ This skill should help the report read cleanly, not just stay mechanically synce
    Keep prose terse and factual; avoid repeating port lists in multiple paragraphs when one table or caption suffices.
    **Long model `doc`:** Prefer a short summary plus pointer to **nested requirementIds** (and part qname / `.sysml` path). MUST NOT paste the full parent or child `doc` into wiki or `outputs/`. If a parent requirement `doc` is still a labelled novel (many headings, no short parent + nested children), hand back to **sysml-requirements** (long doc decomposition / v1.5 gate) before expanding Markdown.
 
-3. **Mermaid (system / interconnection)** — Load **[sysml-outputs](../sysml-outputs/SKILL.md)** first. Inventory from the model first. Placement: write a Markdown `DiagramPlan` table (placement by node degree) **before** fenced blocks. Layout/legend: [interconnection-mermaid.md](references/interconnection-mermaid.md):
+3. **Mermaid (system / interconnection)** — Follow **Mode: Interconnection Mermaid** first. Inventory from the model first. Placement: write a Markdown `DiagramPlan` table (placement by node degree) **before** fenced blocks. Layout/legend: [interconnection-mermaid.md](references/interconnection-mermaid.md):
    - **Traceability:** part usage names and **exact `link*` edge labels** from deploy (and nested PCBA def for `linkMcuTo*` / `linkPowerTo*`).
    - **Clarity:** prefer one labeled edge per block pair in overview diagrams; collapse repeated channels into a single summary edge when the channel list is already captured in the caption or table.
    - **Mounted controller rule:** if the controller is on a HAT or carrier, show only the physical HAT-to-controller links in the interconnect figure; keep software telemetry links in text or a software-flow diagram.

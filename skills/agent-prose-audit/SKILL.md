@@ -28,7 +28,7 @@ If the caller asked for a report only, classify, propose and report; change no f
 ## 2. MODEL bin
 A claim goes to MODEL when it states a design fact, interface, requirement, part, port, connection, state machine or product rule of a system that has, or should have, a SysML v2 model.
 
-1. Find the repo's desk and its source-of-truth mode as `sysmledge` describes. No mode declared, or no desk: list the claims as MODEL candidates and ask the owner; do not create a desk unasked.
+1. Find the repo's desk and its source-of-truth mode as the repo's README declares. No mode declared, or no desk: list the claims as MODEL candidates and ask the owner; do not create a desk unasked.
 2. Check the desk for the fact first. Already modelled: delete the prose and leave a pointer. Not modelled: propose it as one staged change on the desk, at the detail level the SysMLEdge `good-model` playbook sets (see `sysmledge`). Staging is not a Save; a Save needs a human's own yes.
 3. Replace the prose with one pointer: where the fact lives (desk, package or element) and how to read or change it, pointing to `sysmledge`. Keep no copy of the fact in the text.
 4. Never delete prose whose model replacement is not yet Saved and readable. Until then, mark it "MODEL, pending".

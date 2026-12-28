@@ -29,14 +29,14 @@ pipeline_steps:
      - Operational scenarios and black-box required behaviour before structure.
      - If the user jumped to parts or ports, pull back to scenarios / black-box requirements.
   3. Delegate one specialist
-     - If the open-repo seed TRIGGERS this activity to a repo skill, open that SKL.
+     - If the open-repo seed TRIGGERS this activity to a repo skill, open that skill.
      - Else open exactly one row from the Delegated skills table. Follow that SKILL.md.
   4. Model-first edit
      - If editing .sysml, follow ../sysml-modeling-workflow/SKILL.md (six-step turn).
-     - SysMLEdge tree: also ../sysml-modeling-workflow/SKILL.md (propose-only; human Save).
+     - SysMLEdge tree: also ../sysml-modeling-workflow/SKILL.md (stage only; human Save).
   5. Trade or V&V gate
      - Candidate architectures: a weighted multi-criteria comparison against measures of effectiveness.
-     - Claiming done: one of ../sysml-traceability/SKILL.md or ../sysml-traceability/SKILL.md (audit only after trace exists).
+     - Claiming done: ../sysml-traceability/SKILL.md (audit only after trace exists).
   6. Cycle note
      - Record activity completed, iteration index, and which activity repeats next.
      - V&V lessons feed earlier activities; do not close the cycle as finished-forever.
@@ -74,22 +74,21 @@ Top-down and scenario-driven: black-box first, then logical objects, then physic
 
 ## Delegated skills (one per turn)
 
-Pack defaults below. If the open-repo seed TRIGGERS this activity, open that **repo** SKL instead.
+Pack defaults below. If the open-repo seed TRIGGERS this activity, open that **repo** skill instead.
 
 | Activity | Open | When |
 |----------|------|------|
 | Needs | [sysml-requirements](../sysml-requirements/SKILL.md) | Stakeholders, goals, use cases, operational context |
-| Requirements | [sysml-requirements](../sysml-requirements/SKILL.md) | Black-box requirements; refine/derive children |
+| Requirements | [sysml-requirements](../sysml-requirements/SKILL.md) | Black-box requirements; nested child requirements |
 | Architecture | [sysml-decomposition](../sysml-decomposition/SKILL.md) | Logical objects and nested structure |
 | Architecture | [sysml-behaviour-generator](../sysml-behaviour-generator/SKILL.md) | Behaviour / state on those logical objects |
 | Architecture | [sysml-connections](../sysml-connections/SKILL.md) | Interactions between objects |
 | Architecture | [sysml-traceability](../sysml-traceability/SKILL.md) | Logical/software usages onto physical hardware usages |
-| Architecture | [sysml-software](../sysml-software/SKILL.md) or [sysml-software](../sysml-software/SKILL.md) | Logical interfaces or conveyed items (one of these) |
+| Architecture | [sysml-software](../sysml-software/SKILL.md) | Logical interfaces or conveyed items |
 | Trades | Weighted multi-criteria comparison | Weighted comparison of candidate architectures |
 | Design | [sysml-hardware](../sysml-hardware/SKILL.md) or [sysml-software](../sysml-software/SKILL.md) | Physical / software components |
 | Design | [sysml-hardware](../sysml-hardware/SKILL.md) | Connector pinouts before or with hardware parts |
-| V&V | [sysml-traceability](../sysml-traceability/SKILL.md) | satisfy / allocate coverage |
-| V&V | [sysml-traceability](../sysml-traceability/SKILL.md) | Audit after trace links exist |
+| V&V | [sysml-traceability](../sysml-traceability/SKILL.md) | satisfy / allocate coverage; audit after trace links exist |
 | Maturity | [sysml-part-reviewer](../sysml-part-reviewer/SKILL.md) | Part ready for implementers |
 
 ## Gates

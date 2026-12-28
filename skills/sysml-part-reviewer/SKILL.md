@@ -1,7 +1,7 @@
 ---
 name: sysml-part-reviewer
 description: >-
-  Load before editing an existing part def or a shared libs/common part, or when asked to review a part: classifies maturity (under-design, well-design, COTS), applies the rule that only under-design parts change without docs, and runs minimalist-engineering checks on parts, ports, allocate, behaviour, and items. Run on a Sonnet-class model only.
+  Load before editing an existing part def or a shared libs/common part, or when asked to review a part: classifies maturity (under-design, proven-design, COTS), applies the rule that only under-design parts change without docs, and runs minimalist-engineering checks on parts, ports, allocate, behaviour, and items. Run on a Sonnet-class model only.
 model: sonnet
 metadata:
   pattern: reviewer
@@ -23,16 +23,16 @@ metadata:
 
 ## Rules (binding)
 
-1. Every part in scope has exactly one condition: **under-design**, **well-design**, or **COTS** (Commercial Off-The-Shelf).
+1. Every part in scope has exactly one condition: **under-design**, **proven-design**, or **COTS** (Commercial Off-The-Shelf).
 2. **Only under-design parts** may be modified **without** additional documentation beyond the model (subject to project validate / outputs rules).
-3. **well-design** and **COTS** parts require appropriate **documents or evidence** alongside (or before) model edits.
+3. **proven-design** and **COTS** parts require appropriate **documents or evidence** alongside (or before) model edits.
 
 ## Steps
 
 0. **When to run first** -- Use before editing an **existing** `part def` or changing **libs/common** parts/ports when maturity is unknown. Greenfield **new** parts are often **under-design** until the user baselines them; still classify if the block is clearly COTS (e.g. dev kit with MPN).
 1. Load [references/part-review-criteria.md](references/part-review-criteria.md) and [sysml-traceability/references/de-facto-modeling.md](../sysml-traceability/references/de-facto-modeling.md) when the part mixes **role-named** and **physical** ports or is COTS network/power gear.
 2. Identify part(s): file path, `part def` name, domain (hardware / software / other).
-3. Classify each part per the criteria table; use the **Mapping common inputs** table for OTS/custom/lib signals; if ambiguous, prefer stricter class (well-design or COTS) and state what is missing to confirm.
+3. Classify each part per the criteria table; use the **Mapping common inputs** table for OTS/custom/lib signals; if ambiguous, prefer stricter class (proven-design or COTS) and state what is missing to confirm.
 4. For the requested change: if condition is not **under-design**, list required documentation; do not approve "model-only" edits without that list being addressed.
 5. Apply **Minimalist Engineering** gates (section below) to the same parts, ports, allocate, behaviour, and items.
 6. Emit findings with severity **error** | **warning** | **info** when a maturity or Minimalist Engineering gate would be violated or evidence is weak.
@@ -69,5 +69,5 @@ Apply to **parts, ports, allocate, behaviour, items**. Article 14-17 and 20-22 (
 
 ## Pairing
 
-- After classification, **under-design** edits may use **sysml-hardware**, **sysml-software**, **sysml-software**, or **sysml-connections** as appropriate.
-- **well-design** / **COTS** changes should align with **sysml-outputs** or project `outputs/` when the repo uses derived docs.
+- After classification, **under-design** edits may use **sysml-hardware**, **sysml-software**, or **sysml-connections** as appropriate.
+- **proven-design** / **COTS** changes should align with **sysml-outputs** or project `outputs/` when the repo uses derived docs.

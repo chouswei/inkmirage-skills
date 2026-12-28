@@ -78,31 +78,26 @@ part def PipelineContainer {
 ### Before Decomposition (Monolithic)
 
 ```sysml
-part def SignalAcquisitionFirmware {
+part def VibrationMonitorFirmware {
   doc /*
-    Firmware running on acquisition MCU:
-    
-    Stage 1: Continuous SPI acquisition from FourChannelSensorModule @ 52.6 kSa/s
-    Stage 2: Lock-in demodulation with phase accumulator and 3 algorithms
-    Stage 3: Position calculation from all 4 demodulated channels
-    Stage 4: Data aggregation for host response
-    
+    Firmware on a pump vibration monitor:
+
+    Stage 1: Acquire 3 accelerometer axes at 8 kSa/s
+    Stage 2: Extract RMS, peak and crest factor per 512-sample window
+    Stage 3: Classify pump health from all 3 axes
+    Stage 4: Send a status message
+
     ... 60+ lines of detailed processing description ...
   */
-  
+
   // All attributes mixed together
-  attribute sampleRateHz : FrequencyValue = 52600 [SI::Hz];
-  attribute modulationFrequencyHz : FrequencyValue = 1000.0 [SI::Hz];
-  attribute positionUpdateRateHz : FrequencyValue = 10000 [SI::Hz];
-  attribute lockInFilterCutoffHz : FrequencyValue = 1000 [SI::Hz];
-  attribute adcSampleBitsPerChannel : Integer = 16;
-  attribute demodulationAlgorithmCount : Integer = 3;
-  attribute phaseAccumulatorDeltaPhiRadians : Real = 0.3927;
-  attribute cpuCyclesPerSample : Integer = 15;
-  attribute totalAcquisitionLatencyUs : Integer = 500;
-  attribute decimationFactor : Integer = 16;
-  attribute positionConfidenceMetric : String = "SNR";
-  attribute hostUartBaud : Integer = 921600;
+  attribute sampleRateHz : FrequencyValue = 8000 [SI::Hz];
+  attribute adcBitsPerSample : Integer = 12;
+  attribute windowSamples : Integer = 512;
+  attribute featureCount : Integer = 3;
+  attribute warnRmsG : Real = 0.8;
+  attribute alarmRmsG : Real = 1.6;
+  attribute systemLatencyTargetMs : Integer = 100;
 }
 ```
 
@@ -111,177 +106,121 @@ part def SignalAcquisitionFirmware {
 **Step 1: Create nested part defs for each stage**
 
 ```sysml
-part def SpiAcquisitionStage {
-  doc /*
-    Stage 1: Continuous hardware data acquisition.
-    Role: N parallel threads read raw data from hardware interface @ specified sample rate.
-    Hardware: SPI1–4 peripheral, GPIO, DMA channels.
-    Execution: Interrupt-driven or DMA-based; continuous, non-blocking.
-    Output: Raw data samples → demodulation stage.
-  */
-  attribute sampleRateHz : FrequencyValue = 52600 [SI::Hz];
-  attribute adcSampleBitsPerChannel : Integer = 16;
-  attribute parallelThreads : Integer = 4;
-  
-  port q1_out : RawSamplePort;
-  port q2_out : RawSamplePort;
-  port q3_out : RawSamplePort;
-  port q4_out : RawSamplePort;
+part def SensorAcquisitionStage {
+  doc /* Stage 1: DMA acquisition of 3 axes; emits one window per axis. */
+  attribute sampleRateHz : FrequencyValue = 8000 [SI::Hz];
+  attribute adcBitsPerSample : Integer = 12;
+  attribute windowSamples : Integer = 512;
+
+  port x_out : SampleWindowPort;
+  port y_out : SampleWindowPort;
+  port z_out : SampleWindowPort;
 }
 
-part def LockInDemodulationStage {
-  doc /*
-    Stage 2: Lock-in demodulation with phase accumulator.
-    Role: Apply 3 demodulation algorithms (sin/cos, digital ±0.5, DC offset) per sample.
-    Execution: Parallel per-sample; synchronized via phase accumulator.
-    Output: Demodulated amplitude, phase, DC offset → position calculation stage.
-  */
-  attribute modulationFrequencyHz : FrequencyValue = 1000.0 [SI::Hz];
-  attribute lockInFilterCutoffHz : FrequencyValue = 1000 [SI::Hz];
-  attribute demodulationAlgorithmCount : Integer = 3;
-  attribute phaseAccumulatorDeltaPhiRadians : Real = 0.3927;
-  attribute decimationFactor : Integer = 16;
-  
-  port q1_in : RawSamplePort;
-  port q2_in : RawSamplePort;
-  port q3_in : RawSamplePort;
-  port q4_in : RawSamplePort;
-  
-  port q1_out : DemodulatedDataPort;
-  port q2_out : DemodulatedDataPort;
-  port q3_out : DemodulatedDataPort;
-  port q4_out : DemodulatedDataPort;
+part def FeatureExtractionStage {
+  doc /* Stage 2: RMS, peak and crest factor per window and axis. */
+  attribute featureCount : Integer = 3;
+
+  port x_in : SampleWindowPort;
+  port y_in : SampleWindowPort;
+  port z_in : SampleWindowPort;
+
+  port x_out : FeaturePort;
+  port y_out : FeaturePort;
+  port z_out : FeaturePort;
 }
 
-part def PositionCalculationStage {
-  doc /*
-    Stage 3: Calculate position from all 4 demodulated channels.
-    Role: Wait for all 4 demodulated inputs, compute x-y position and confidence.
-    Execution: Single thread, waits for all 4 channels before computing.
-    Synchronization: Waits for all four DemodulatedDataPort outputs.
-    Output: Position, confidence, timestamp → aggregation stage.
-  */
-  attribute positionUpdateRateHz : FrequencyValue = 10000 [SI::Hz];
-  attribute positionConfidenceMetric : String = "SNR";
-  
-  port q1_in : DemodulatedDataPort;
-  port q2_in : DemodulatedDataPort;
-  port q3_in : DemodulatedDataPort;
-  port q4_in : DemodulatedDataPort;
-  
-  port position_out : PositionDataPort;
+part def HealthClassificationStage {
+  doc /* Stage 3: waits for all 3 axes, then classifies ok / warn / alarm. */
+  attribute warnRmsG : Real = 0.8;
+  attribute alarmRmsG : Real = 1.6;
+
+  port x_in : FeaturePort;
+  port y_in : FeaturePort;
+  port z_in : FeaturePort;
+
+  port health_out : HealthStatePort;
 }
 
-part def DataAggregationStage {
-  doc /*
-    Stage 4: Aggregate position and demodulated data for host response.
-    Role: Package processed data into host-link response packets.
-    Execution: On-demand from host; <100 µs latency.
-    Output: response packet → host link.
-  */
-  
-  port position_in : PositionDataPort;
-  port q1_demod_in : DemodulatedDataPort;
-  port q2_demod_in : DemodulatedDataPort;
-  port q3_demod_in : DemodulatedDataPort;
-  port q4_demod_in : DemodulatedDataPort;
-  
-  port spi6_response_out : SoftwareDataOutPort;
+part def ReportingStage {
+  doc /* Stage 4: package health state and features into a status message. */
+
+  port health_in : HealthStatePort;
+  port x_features_in : FeaturePort;
+  port y_features_in : FeaturePort;
+  port z_features_in : FeaturePort;
+
+  port status_out : SoftwareDataOutPort;
 }
 ```
 
 **Step 2: Create top-level container with nested instances**
 
 ```sysml
-part def SignalAcquisitionFirmware {
+part def VibrationMonitorFirmware {
   doc /*
-    Top-level sensor signal processing pipeline.
-    
-    Data flow: Raw samples → demodulation (3 algorithms) → position calc (waits all 4) → aggregation → response
-    Synchronization: Phase accumulator synchronizes all demodulation threads; position calc waits all 4 channels.
-    Latency budget: <500 µs end-to-end verified.
-    
-    Stages:
-    (1) SpiAcquisitionStage — Parallel SPI acquisition @ 52.6 kSa/s
-    (2) LockInDemodulationStage — Phase accumulator + 3 algorithms → 1 kHz
-    (3) PositionCalculationStage — Waits all 4 channels → >10 kHz output
-    (4) DataAggregationStage — host-link response packets
+    Top-level vibration monitoring pipeline.
+    Data flow: sample windows, features, health state, status message.
+    Synchronization: classification waits for all 3 axes.
+    Latency budget: <100 ms from the first sample of a window to the status message.
   */
-  
+
   // Container-level attributes only
-  attribute hostUartBaud : Integer = 921600;
-  attribute cpuCyclesPerSample : Integer = 15;
-  attribute totalAcquisitionLatencyUs : Integer = 500;
-  
+  attribute systemLatencyTargetMs : Integer = 100;
+
   // Nested stage instances
-  part acqStage : SpiAcquisitionStage;
-  part demodStage : LockInDemodulationStage;
-  part posCalcStage : PositionCalculationStage;
-  part aggStage : DataAggregationStage;
-  
+  part acqStage : SensorAcquisitionStage;
+  part featureStage : FeatureExtractionStage;
+  part classStage : HealthClassificationStage;
+  part reportStage : ReportingStage;
+
   // Top-level output port
-  port positionSignalOut : SoftwareDataOutPort;  // to UART / host
-  
+  port statusOut : SoftwareDataOutPort;
+
   // Inter-stage connections
-  connection linkAcqToDemod_Q1 : SoftwareDataFlow {
-    end port source ::> acqStage.q1_out;
-    end port sink ::> demodStage.q1_in;
+  connection linkAcqToFeature_X : SoftwareDataFlow {
+    end port source ::> acqStage.x_out;
+    end port sink ::> featureStage.x_in;
   }
-  connection linkAcqToDemod_Q2 : SoftwareDataFlow {
-    end port source ::> acqStage.q2_out;
-    end port sink ::> demodStage.q2_in;
+  connection linkAcqToFeature_Y : SoftwareDataFlow {
+    end port source ::> acqStage.y_out;
+    end port sink ::> featureStage.y_in;
   }
-  connection linkAcqToDemod_Q3 : SoftwareDataFlow {
-    end port source ::> acqStage.q3_out;
-    end port sink ::> demodStage.q3_in;
+  connection linkAcqToFeature_Z : SoftwareDataFlow {
+    end port source ::> acqStage.z_out;
+    end port sink ::> featureStage.z_in;
   }
-  connection linkAcqToDemod_Q4 : SoftwareDataFlow {
-    end port source ::> acqStage.q4_out;
-    end port sink ::> demodStage.q4_in;
+  connection linkFeatureToClass_X : SoftwareDataFlow {
+    end port source ::> featureStage.x_out;
+    end port sink ::> classStage.x_in;
   }
-  
-  connection linkDemodToPosCal_Q1 : SoftwareDataFlow {
-    end port source ::> demodStage.q1_out;
-    end port sink ::> posCalcStage.q1_in;
+  connection linkFeatureToClass_Y : SoftwareDataFlow {
+    end port source ::> featureStage.y_out;
+    end port sink ::> classStage.y_in;
   }
-  connection linkDemodToPosCal_Q2 : SoftwareDataFlow {
-    end port source ::> demodStage.q2_out;
-    end port sink ::> posCalcStage.q2_in;
+  connection linkFeatureToClass_Z : SoftwareDataFlow {
+    end port source ::> featureStage.z_out;
+    end port sink ::> classStage.z_in;
   }
-  connection linkDemodToPosCal_Q3 : SoftwareDataFlow {
-    end port source ::> demodStage.q3_out;
-    end port sink ::> posCalcStage.q3_in;
+  connection linkClassToReport : SoftwareDataFlow {
+    end port source ::> classStage.health_out;
+    end port sink ::> reportStage.health_in;
   }
-  connection linkDemodToPosCal_Q4 : SoftwareDataFlow {
-    end port source ::> demodStage.q4_out;
-    end port sink ::> posCalcStage.q4_in;
+  connection linkFeatureToReport_X : SoftwareDataFlow {
+    end port source ::> featureStage.x_out;
+    end port sink ::> reportStage.x_features_in;
   }
-  
-  connection linkPosCalToAgg : SoftwareDataFlow {
-    end port source ::> posCalcStage.position_out;
-    end port sink ::> aggStage.position_in;
+  connection linkFeatureToReport_Y : SoftwareDataFlow {
+    end port source ::> featureStage.y_out;
+    end port sink ::> reportStage.y_features_in;
   }
-  
-  connection linkDemodToAgg_Q1 : SoftwareDataFlow {
-    end port source ::> demodStage.q1_out;
-    end port sink ::> aggStage.q1_demod_in;
+  connection linkFeatureToReport_Z : SoftwareDataFlow {
+    end port source ::> featureStage.z_out;
+    end port sink ::> reportStage.z_features_in;
   }
-  connection linkDemodToAgg_Q2 : SoftwareDataFlow {
-    end port source ::> demodStage.q2_out;
-    end port sink ::> aggStage.q2_demod_in;
-  }
-  connection linkDemodToAgg_Q3 : SoftwareDataFlow {
-    end port source ::> demodStage.q3_out;
-    end port sink ::> aggStage.q3_demod_in;
-  }
-  connection linkDemodToAgg_Q4 : SoftwareDataFlow {
-    end port source ::> demodStage.q4_out;
-    end port sink ::> aggStage.q4_demod_in;
-  }
-  
-  connection linkAggToOutput : SoftwareDataFlow {
-    end port source ::> aggStage.spi6_response_out;
-    end port sink ::> positionSignalOut;
+  connection linkReportToOutput : SoftwareDataFlow {
+    end port source ::> reportStage.status_out;
+    end port sink ::> statusOut;
   }
 }
 ```
@@ -291,19 +230,17 @@ part def SignalAcquisitionFirmware {
 After decomposition, test these queries in SysML MCP:
 
 ```
-// Query 1: Who produces DemodulatedDataPort?
-getDefinition(name="DemodulatedDataPort")
-→ Returns: port def in LockInDemodulationStage
+// Query 1: Where is FeaturePort defined?
+getDefinition(name="FeaturePort")
 
-// Query 2: Who consumes DemodulatedDataPort?
-getReferences(name="DemodulatedDataPort")
-→ Returns: PositionCalculationStage, DataAggregationStage
+// Query 2: Who uses FeaturePort?
+getReferences(name="FeaturePort")
+→ Returns: feature, classification and reporting stages
 
 // Query 3: What is the full part hierarchy?
-getHierarchy(name="SignalAcquisitionFirmware")
-→ Returns: SignalAcquisitionFirmware { acqStage, demodStage, posCalcStage, aggStage }
+getHierarchy(name="VibrationMonitorFirmware")
+→ Returns: VibrationMonitorFirmware { acqStage, featureStage, classStage, reportStage }
 
-// Query 4: What connects to PositionCalculationStage?
-getReferences(name="PositionCalculationStage")
-→ Returns: connections and aggregation stage references
+// Query 4: What connects to HealthClassificationStage?
+getReferences(name="HealthClassificationStage")
 ```

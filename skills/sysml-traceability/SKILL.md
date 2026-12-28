@@ -53,16 +53,16 @@ Rules:
 
 ### Pipeline
 
-1. **Inventory** — List **`requirement def`** / **`requirementId`**, **nested requirement usages**, **`:>`** specialisations, **`#derivation`** connections (if any), and **`satisfy`** / **`allocate`** in deploy. State hierarchy form: nested usage vs refine/derive.
+1. **Inventory** — List **`requirement def`** / **`requirementId`**, **nested requirement usages**, **`:>`** specialisations, **`#derivation`** connections (if any), and **`satisfy`** / **`allocate`** in deploy. State hierarchy form: nested usage, `:>` or `#derivation`.
 
 2. **Hierarchy gap** — Parent themes without nested children where behaviour/setup needs them; orphans with no parent and no satisfy; broken hierarchy links. Nested usages or `:>` express the tree.
 
 3. **Satisfy gap** — Requirements without any **`satisfy`** candidate -> flag; design claims without requirement -> optional **`doc`** or new / nested requirement (**sysml-requirements**).
-   - **Parent-only vs path satisfy:** When only the parent usage is satisfied (e.g. `rDrive` / `rDrive.pumpDrive`) and nested grandchildren (`...-IV` / `-ISO` / `-PHY` / `-PSU` / `-FP`) have no path satisfy, MUST either (a) add **`satisfy rParent.nestedUsage`** on the implementing part when path-level coverage is wanted (peer pattern), or (b) document parent-only satisfy as **deliberate** (analysis-only children such as `-FP` often stay without path satisfy). Ask the user when asymmetry vs peer subsystems matters.
+   - **Parent-only vs path satisfy:** When only the parent usage is satisfied (e.g. `rPump` / `rPump.motor`) and nested grandchildren (`...-FLOW` / `-NOISE` / `-MECH` / `-PWR` / `-AN`) have no path satisfy, MUST either (a) add **`satisfy rParent.nestedUsage`** on the implementing part when path-level coverage is wanted (peer pattern), or (b) document parent-only satisfy as **deliberate** (analysis-only children such as `-AN` often stay without path satisfy). Ask the user when asymmetry vs peer subsystems matters.
 
 4. **Add satisfy** — A satisfy is a design claim that still needs a verify; it never means built. Check that a `verification def` covers the requirement. On implementing element: **`satisfy RequirementName;`** or path **`satisfy rParent.nestedChild;`** (import requirements package). Prefer matching the project's existing satisfy grain.
 
-5. **Add allocate** — **`allocate softwarePart to hardwarePart;`** (see **sysml-traceability**).
+5. **Add allocate** — **`allocate softwarePart to hardwarePart;`** (see Mode: Add: allocate).
 
 6. **Cross-file rename** — Grep / Read live `.sysml`, then use the **sysml-v2 MCP** if connected (else Grep/Read) on the loaded file or code (`getSymbols`, `getDefinition`, `getReferences`, `parse`, `validate`) before renaming linked elements.
 
@@ -114,7 +114,7 @@ Rules:
 
 **When:** A **structured picture** of requirements vs **nested usages** / **`:>`** / **`#derivation`** / **satisfy** (and optionally **allocate**) **without** a full traceability pass or rewriting **`outputs/*.md`**.
 
-**Not for:** Full **traceability** implementation, **de facto** port audits, or **view-doc sync** -> **sysml-traceability** + **sysml-outputs**.
+**Not for:** Full **traceability** implementation or **de facto** port audits (out of scope for this mode); **view-doc sync** -> **sysml-outputs**.
 
 ### Pipeline
 
@@ -128,7 +128,7 @@ Rules:
 
 5. **Gaps** — No satisfy; broken satisfy refs; **duplicate** ids; **flat peers** that should nest under one parent; hierarchy orphans. **MUST** flag:
    - **Parent-only satisfy** when nested children / grandchildren have no path satisfy, especially when peer subsystems (e.g. other drive subsystems) use path-level satisfy -- report the asymmetry; do not auto-fix.
-   - **Analysis-only children** (e.g. `-FP`) that still contain normative **SHALL** (warn: analysis vs binding).
+   - **Analysis-only children** (e.g. `-AN`) that still contain normative **SHALL** (warn: analysis vs binding).
    - **Parent `doc` still long** vs **sysml-requirements** v1.5 gate (short parent + nested children; not a labelled novel).
    - **Parent duplicating a child SHALL** once the child owns that topic.
    - Mutually exclusive requirement or action docs on one subject; new satisfy that leaves sibling requirements unsatisfied or still pointing at a superseded action.

@@ -26,14 +26,14 @@ Connection end roles should be descriptive: `source`/`sink`, `fromStateMachine`/
 
 ## Optional item typing
 
-When the port conveys a logical item (project-defined, e.g. `SpotAngle`, `ImageFrame`), add `in item` / `out item`:
+When the port conveys a logical item (project-defined, e.g. `Temperature`, `LogRecord`), add `in item` / `out item`:
 
 ```sysml
-port def ImageFrameOutPort {
-  out item frame : ImageFrame;
+port def LogRecordOutPort {
+  out item record : LogRecord;
 }
-port def ImageFrameInPort {
-  in item frame : ImageFrame;
+port def LogRecordInPort {
+  in item record : LogRecord;
 }
 ```
 
@@ -42,7 +42,7 @@ For most software ports (data, commands, events), omit item — the connection t
 ## Doc strings
 
 - Use `doc /* ... */` for port and connection defs when helpful
-- Document producer/consumer role and what flows (e.g. "logical data producer (spot angle, sensor angle)")
+- Document producer/consumer role and what flows (e.g. "logical data producer (temperature, humidity)")
 
 ## Output location
 
@@ -51,5 +51,5 @@ For most software ports (data, commands, events), omit item — the connection t
 
 ## Examples (reference)
 
-- **SoftwareDataFlow** — logical data (spot angle, sensor angle, actuator angle) producer → consumer
+- **SoftwareDataFlow** — logical data (temperature, humidity, fan speed) producer → consumer
 - **StateCommandFlow** — state machine → component (power-down, thread coordination)

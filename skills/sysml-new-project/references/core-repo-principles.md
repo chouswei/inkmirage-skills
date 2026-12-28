@@ -29,7 +29,7 @@
 ## Hand-off
 
 - After the open report, modelling changes follow `sysml-modeling-workflow`.
-- Proposals, when an agent may write, go under `sysml-models/proposals/<id>/` only. They are not the SSOT.
+- On a bound desk, changes are staged on the desk (`stageEdit` / `stageDelta`). A staged proposal is not the SSOT until a human-approved Save.
 - Part folders and allocate rules stay in the open repo's `AGENTS.md` and repo rules folder. `deploy.sysml` wins over `[parts].roots` in `project.toml`.
 
 ## Retrieval seeds

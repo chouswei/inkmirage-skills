@@ -21,7 +21,7 @@ Shared character (not this skill's job): Harmony; Rational Unified Process for S
 | Architecture and logical decomposition | Black-box behaviour exists | Nested structure, then behaviour on those objects, then connections / software ports / items, then `sysml-traceability` for software-to-hardware (one skill per turn) | Logical objects with behaviour and interactions; then physical component split |
 | Trade studies and analysis | Two or more candidate architectures or parameter sets | Weighted multi-criteria comparison against measures of effectiveness | Justified choice (or documented reject) |
 | Design synthesis | Logical/physical split chosen | hardware/software part generators; `sysml-hardware` when connector pinouts are the gap | Design specific enough to implement, test, integrate |
-| Verification and validation | Design or implementation claims done | `sysml-traceability` or `sysml-traceability` (audit after trace); `sysml-part-reviewer` for part maturity -- one skill per turn | Coverage of requirements and original needs; lessons listed for an earlier activity |
+| Verification and validation | Design or implementation claims done | `sysml-traceability` (audit after trace); `sysml-part-reviewer` for part maturity -- one skill per turn | Coverage of requirements and original needs; lessons listed for an earlier activity |
 
 ## Iteration
 

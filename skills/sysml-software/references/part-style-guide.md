@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Software part definitions (threads, state machines, services, composites) in SysML v2 deploy/behaviour packages. Use **sysml-software** first to define port and connection types; this skill produces the part defs that use them.
+Software part definitions (threads, state machines, services, composites) in SysML v2 deploy/behaviour packages. Define port and connection types first (**sysml-software**, Mode: Software port); Mode: Software part then produces the part defs that use them.
 
 ## Naming
 
-- **Part defs:** PascalCase, no suffix (e.g. `CameraThread`, `SensorThread`, `ApplicationStateMachine`, `ControlSoftware`)
-- **Member parts:** camelCase (e.g. `cameraThread`, `rollingStorage`)
-- **Ports:** camelCase (e.g. `spotAngleOut`, `dataIn`, `stateCommandOut`)
-- **Attributes:** camelCase (e.g. `imageRateHz`, `positionUpdateRateHz`)
+- **Part defs:** PascalCase, no suffix (e.g. `LoggerThread`, `SensorThread`, `ApplicationStateMachine`, `ControlSoftware`)
+- **Member parts:** camelCase (e.g. `loggerThread`, `dataStore`)
+- **Ports:** camelCase (e.g. `temperatureOut`, `dataIn`, `stateCommandOut`)
+- **Attributes:** camelCase (e.g. `logRateHz`, `sampleRateHz`)
 
 See common-library-naming-detailed.md (skill `sysml-common-library`) §4, §5.
 
@@ -58,7 +58,7 @@ part def XxxSoftware {
 
 ## Examples (reference)
 
-- **CameraThread** — image rate 30 Hz; spotAngleOut, spotDataOut
-- **SensorThread** — position update >10 kHz; sensorAngleOut, sensorDataOut
-- **ActuatorControlThread** — PID loop 10 kHz; cameraAngleIn, sensorAngleIn, actuatorAngleOut
-- **ControlSoftware** — composite: OsAndDrivers, threads, RollingStorage, connections
+- **LoggerThread** — log rate 1 Hz; recordOut
+- **SensorThread** — sample rate 10 Hz; temperatureOut, humidityOut
+- **FanControlThread** — control loop 1 Hz; temperatureIn, fanSpeedOut
+- **GreenhouseSoftware** — composite: OsAndDrivers, threads, DataStore, connections
