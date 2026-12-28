@@ -6,10 +6,10 @@ Used by the Interconnection Mermaid mode of [sysml-outputs](../SKILL.md).
 
 | Rule | Detail |
 |------|--------|
-| **Nodes** | Part **usage** names from deploy (`panelSwitch`, `relayChainPcba`, …) |
+| **Nodes** | Part **usage** names from deploy (`controller`, `fanDriver`, …) |
 | **Edges** | Short canvas token (`P1`, `24 V`, `HDMI`); full `link*` in legend or table |
 | **Labels** | ASCII, single line in `\|...\|` |
-| **Layers** | `subgraph` per composite or intent band (core LAN / field / plant) — [layout-and-labels](layout-and-labels.md) |
+| **Layers** | `subgraph` per composite or intent band (control room / cabinet / station) — [layout-and-labels](layout-and-labels.md) |
 | **Star hub** | Anchor = max degree; leaves + mates at leaf rank; HDMI/mate chord **last** |
 | **Power chain** | Source rank 0 → +1 per hop along `-->` |
 | **Uplink** | Only edge allowed `rank_span > 1`; declare **last** |

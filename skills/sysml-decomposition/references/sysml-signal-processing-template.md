@@ -8,9 +8,18 @@ description: Full SysML code templates for thread state machines, port definitio
 ## Full Thread State Machine
 
 ```sysml
+attribute def InitRequest;
+attribute def StartSignal;
+attribute def PauseRequest;
+attribute def ResumeRequest;
+attribute def HardwareFault;
+attribute def ErrorRecovery;
+
 state def ProcessingThreadLifecycle {
   doc /* State machine for processing task */
   
+  entry; then idle;
+
   state idle;          // Not started or suspended
   state armed {        // Ready; resource initialized
     doc /* Ready to start; hardware configured */
@@ -26,24 +35,12 @@ state def ProcessingThreadLifecycle {
   }
   
   // Transitions
-  transition t1 (idle -> armed) {
-    trigger event /* init_request */;
-  }
-  transition t2 (armed -> processing) {
-    trigger event /* start_signal_or_interrupt */;
-  }
-  transition t3 (processing -> paused) {
-    trigger event /* pause_or_powerdown_request */;
-  }
-  transition t4 (paused -> armed) {
-    trigger event /* resume_request */;
-  }
-  transition t5 (processing -> error) {
-    trigger event /* hardware_fault or timeout */;
-  }
-  transition t6 (error -> armed) {
-    trigger event /* error_recovery */;
-  }
+  transition idle_to_armed first idle accept InitRequest then armed;
+  transition armed_to_processing first armed accept StartSignal then processing;
+  transition processing_to_paused first processing accept PauseRequest then paused;
+  transition paused_to_armed first paused accept ResumeRequest then armed;
+  transition processing_to_error first processing accept HardwareFault then error;
+  transition error_to_armed first error accept ErrorRecovery then armed;
 }
 ```
 
@@ -73,7 +70,7 @@ port def HealthStatePort {
 ## Full Acquisition Stage Part Def
 
 ```sysml
-part def AcquisitionStage {
+part def SensorAcquisitionStage {
   doc /*
     Stage 1: Continuous data acquisition.
     Role: read each accelerometer axis at the specified sample rate.
@@ -94,7 +91,7 @@ part def AcquisitionStage {
 ## Full Processing Stage Part Def
 
 ```sysml
-part def FeatureStage {
+part def FeatureExtractionStage {
   doc /*
     Stage 2: Reduce each sample window to a few features.
     Execution: one pass per window.
@@ -102,13 +99,23 @@ part def FeatureStage {
   */
   attribute featureCount : Integer = 3;
 
-  port x_in : SampleWindowPort;
-  port y_in : SampleWindowPort;
-  port z_in : SampleWindowPort;
+  port x_in : ~SampleWindowPort;
+  port y_in : ~SampleWindowPort;
+  port z_in : ~SampleWindowPort;
 
   port x_out : FeaturePort;
   port y_out : FeaturePort;
   port z_out : FeaturePort;
+}
+```
+
+## Full Reporting Stage Part Def
+
+```sysml
+part def ReportingStage {
+  doc /* Stage 4: package the health state into a status message. */
+  port health_in : ~HealthStatePort;
+  port status_out : SoftwareDataOutPort;
 }
 ```
 
@@ -122,9 +129,9 @@ part def SignalProcessingPipeline {
     Latency budget: <100 ms from the first sample of a window to the status message.
   */
 
-  part acquisitionStage : AcquisitionStage;
-  part featureStage : FeatureStage;
-  part classificationStage : ClassificationStage;
+  part acquisitionStage : SensorAcquisitionStage;
+  part featureStage : FeatureExtractionStage;
+  part classificationStage : HealthClassificationStage;
   part reportingStage : ReportingStage;
 
   attribute systemLatencyTargetMs : Integer = 100;
@@ -144,12 +151,12 @@ part def SignalProcessingPipeline {
   // ... repeat for Y and Z
 
   connection linkClassToReport : SoftwareDataFlow {
-    end port source ::> classificationStage.output;
-    end port sink ::> reportingStage.input;
+    end port source ::> classificationStage.health_out;
+    end port sink ::> reportingStage.health_in;
   }
 
   connection linkReportToFinal : SoftwareDataFlow {
-    end port source ::> reportingStage.output;
+    end port source ::> reportingStage.status_out;
     end port sink ::> finalOutput;
   }
 }
@@ -158,11 +165,16 @@ part def SignalProcessingPipeline {
 ## Synchronization Point Example
 
 ```sysml
-part def ClassificationStage {
+part def HealthClassificationStage {
   doc /*
     Synchronization: waits for the features of all three axes (X, Y, Z).
     Blocking condition: holds until all three FeaturePort outputs are ready.
   */
+  port x_in : ~FeaturePort;
+  port y_in : ~FeaturePort;
+  port z_in : ~FeaturePort;
+  port health_out : HealthStatePort;
+
   attribute synchronizationMode : String = "wait_all_axes";
   attribute maxWaitTimeMs : Integer = 5;
 }

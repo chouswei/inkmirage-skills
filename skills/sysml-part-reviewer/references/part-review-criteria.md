@@ -53,8 +53,8 @@ For each part in scope:
 
 When reviewing **hardware `part def`** that exposes many identical connectors (e.g. switch RJ45 banks):
 
-- **Physical naming** (`poeEthernet1`…`n`, `sfp1`…`n`, `acInlet`) matches **product truth** and operator/CLI reality; **site-specific** meaning (“port 1 = core router”) belongs in **`doc`** as an explicit **convention**, not as if the vendor defined it.
-- **Role naming** (`fromCoreRouter`, `toCamera`) is **nominal**—useful for reuse in some deploys but **misleading** if readers think each role is a distinct jack.
+- **Physical naming** (`eth1`…`n`, `sfp1`…`n`, `acInlet`) matches **product truth** and operator/CLI reality; **site-specific** meaning (“port 1 = uplink”) belongs in **`doc`** as an explicit **convention**, not as if the vendor defined it.
+- **Role naming** (`fromController`, `toSensor`) is **nominal**—useful for reuse in some deploys but **misleading** if readers think each role is a distinct jack.
 - **Inconsistency** across sibling `part def` in the same file (one switch physical, another role-only) is a **warning**: require an explicit **`doc`** pattern or align types.
 
 Full guidance: [sysml-traceability/references/de-facto-modeling.md](../../sysml-traceability/references/de-facto-modeling.md).
@@ -75,6 +75,6 @@ Full guidance: [sysml-traceability/references/de-facto-modeling.md](../../sysml-
 
 ## Contrast with generators
 
-This skill **reviews** maturity and doc gates; it does **not** scaffold new part defs. Run **sysml-part-reviewer** first when **editing an existing** part or when maturity is unclear; use **sysml-hardware**, or **sysml-software** after the gate allows edits.
+This skill **reviews** maturity and doc gates; it does **not** scaffold new part defs. Run **sysml-part-reviewer** first when **editing an existing** part or when maturity is unclear; use **sysml-hardware** or **sysml-software** after the gate allows edits.
 
 **Minimalist Engineering** (structure economy): gates live in [SKILL.md](../SKILL.md). Doctrine: Ammar Hakim and Murtaza Hakim, [A Minimalist Approach to Software](https://ammar-hakim.org/minimalist-software.html) (updated 3 Nov 2022).

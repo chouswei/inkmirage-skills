@@ -50,7 +50,7 @@ Rules:
 - After edits: validate; add satisfy in deploy only when user confirms mapping.
 - Load references/requirements-style-guide.md for patterns.
 - When requirements mention cabling or ports, match deploy / physical names (or say "as allocated in deploy"); see sysml-traceability/references/de-facto-modeling.md.
-- Do not hard-code site IPs or hostnames in skill prose or stubs -- use generic patterns (sticky MAC reservation, ordered commissioning, multi-edge octet bands).
+- Do not hard-code site IPs or hostnames in skill prose or stubs -- use generic patterns (ordered startup, reconnect backoff, multi-unit join).
 - After substantive .sysml changes: sync the outputs requirements-traceability section via sysml-traceability / sysml-outputs.
 
 **When:** New or extended **`requirements-<project>.sysml`** with **`requirement def`**, nested **requirement usages**, and optional **`satisfy`** from deploy or behaviour.
@@ -67,7 +67,7 @@ Rules:
 
 5. **Long doc decomposition (MUST)** -- When a requirement or part needs more than a short SHALL:
    - Keep SSOT in the model `doc` blocks (parent + nested children).
-   - **Parent `doc` SHALL stay short:** purpose; SHALL / SHALL NOT list; pointers to nested requirementIds. No plant novel, no first-principles essay, no multi-page TBD catalogue on the parent.
+   - **Parent `doc` SHALL stay short:** purpose; SHALL / SHALL NOT list; pointers to nested requirementIds. No design novel, no first-principles essay, no multi-page TBD catalogue on the parent.
    - **Long prose MUST live on nested children** -- one topic each (e.g. `...-FLOW`, `...-NOISE`, `...-MECH`, `...-PWR`, `...-AN` for analysis). Labelled sections belong on the child that owns that topic.
    - MUST NOT treat seven labelled headings in one parent `doc` as done. A sectioned parent novel is still a novel -- split it.
    - MUST NOT duplicate a child SHALL on the parent once the child owns that topic.

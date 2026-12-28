@@ -121,9 +121,9 @@ part def FeatureExtractionStage {
   doc /* Stage 2: RMS, peak and crest factor per window and axis. */
   attribute featureCount : Integer = 3;
 
-  port x_in : SampleWindowPort;
-  port y_in : SampleWindowPort;
-  port z_in : SampleWindowPort;
+  port x_in : ~SampleWindowPort;
+  port y_in : ~SampleWindowPort;
+  port z_in : ~SampleWindowPort;
 
   port x_out : FeaturePort;
   port y_out : FeaturePort;
@@ -135,9 +135,9 @@ part def HealthClassificationStage {
   attribute warnRmsG : Real = 0.8;
   attribute alarmRmsG : Real = 1.6;
 
-  port x_in : FeaturePort;
-  port y_in : FeaturePort;
-  port z_in : FeaturePort;
+  port x_in : ~FeaturePort;
+  port y_in : ~FeaturePort;
+  port z_in : ~FeaturePort;
 
   port health_out : HealthStatePort;
 }
@@ -145,10 +145,10 @@ part def HealthClassificationStage {
 part def ReportingStage {
   doc /* Stage 4: package health state and features into a status message. */
 
-  port health_in : HealthStatePort;
-  port x_features_in : FeaturePort;
-  port y_features_in : FeaturePort;
-  port z_features_in : FeaturePort;
+  port health_in : ~HealthStatePort;
+  port x_features_in : ~FeaturePort;
+  port y_features_in : ~FeaturePort;
+  port z_features_in : ~FeaturePort;
 
   port status_out : SoftwareDataOutPort;
 }

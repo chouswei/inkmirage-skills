@@ -17,7 +17,7 @@ metadata:
 
 1.2.0 (2026-12-08) follows SysMLEdge good-model 2.6.0: the traceability row no longer lists `refine` as v2 file syntax.
 
-Pick one path, then open that skill. Do not invent a third host or a second SSOT. Each repo declares its SSOT mode in its repo skills: repo-SSOT (repo SysML canonical, desk a projection) or SysMLEdge (hosted graph is the working truth, repo SysML the backup). No mode declared: ask the owner (as the repo's README declares).
+Pick one path, then open that skill. Do not invent a third host or a second SSOT. Each repo declares its SSOT mode in its repo skills: repo-SSOT (repo SysML canonical, desk a projection) or SysMLEdge (hosted graph is the working truth, repo SysML the backup). No mode declared: ask the owner.
 
 Diagram format choice (Mermaid vs D2 vs pyDEXPI / SFILES / TikZ) is out of scope for this skill.
 

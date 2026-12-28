@@ -54,7 +54,7 @@ Steps:
 1. **Project context**: README SSOT kind, model root, `config.yaml`, files to touch. Submodules: edit in the canonical repo.
 2. **Plan with the user**: for non-trivial or ambiguous work without an agreed plan, stop and plan first. If the user skips planning, say so in one line.
 3. **Cross-file scope**: for rename, impact, or search on a bound desk, query the desk (`gql` / `ask` / `pin_map`). Repo-based or unbound: Grep/Read under the model root, then the sysml-v2 MCP on the file just loaded if connected.
-4. **Modeling order**: requirements (nested usages under parents) -> deploy / connections -> behaviour (including commissioning or power-cycle when in scope) -> satisfy / allocate -> outputs and `outputs/diagrams/`. Model first; do not author architecture only in Markdown. If the user names OOSEM, follow an OOSEM method cycle (iterative, not one pass).
+4. **Modeling order**: requirements (nested usages under parents) -> deploy / connections -> behaviour (including startup or power-cycle when in scope) -> satisfy / allocate -> outputs and `outputs/diagrams/`. Model first; do not author architecture only in Markdown. If the user names OOSEM, follow an OOSEM method cycle (iterative, not one pass).
 
 ## 3. Turn sequence
 
@@ -120,7 +120,7 @@ If the open repo ships its own skill overlay or skill graph, match it first.
 - Load order: Kernel -> optional ISQ/SI -> libs -> requirements -> optional connections -> deploy -> optional behaviour -> root last in `config.yaml`.
 - Common protocol ports use nested pins; physical pin maps stay in `.md`.
 - `AGENT-CONTEXT.md` is a thin human stub (catalog session, campaign cue, summary).
-- Commissioning, ordered plant setup, sticky DHCP, and power-cycle recovery belong in behaviour and requirements, not only in operator Markdown.
+- Ordered startup and power-cycle recovery belong in behaviour and requirements, not only in operator Markdown.
 
 ## 8. SysML usage questions
 

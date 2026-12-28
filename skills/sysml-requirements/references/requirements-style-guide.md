@@ -9,7 +9,7 @@
 - **Long doc (MUST):** Model `.sysml` `doc` is SSOT. Parent `doc` SHALL stay short (purpose; SHALL / SHALL NOT list; pointers to nested requirementIds). Long prose MUST live on nested children -- one topic each (e.g. I/V sense; isolation; PHY; PSU; first-principles); labelled sections belong on that child. MUST NOT treat seven labelled headings in one parent `doc` as done. MUST NOT invent peer-equipment or crate rail volts as SHALLs (a catalog 24 V is not a supply SHALL); unmodelled volts stay TBD. MUST NOT duplicate a child SHALL on the parent. Wiki / `outputs/` MUST summarise and cite nested requirementIds -- MUST NOT copy parent or child novels (see **sysml-outputs**).
 - **Satisfy:** Default on the parent usage / theme part in **deploy** (or behaviour). Per-nested-usage satisfy only when the user maps each child. Nested usage alone does not create satisfy. Import requirements package there.
 - **Domain naming:** name each quantity and bus for what it is; a digital control bus MUST NOT be treated as an instrument bus unless modelled.
-- **Patterns (generic):** sticky MAC reservation; ordered commissioning steps; multi-edge join / per-site bands -- state as patterns, not hard-coded site addresses in shared skill stubs.
+- **Patterns (generic):** ordered startup steps; reconnect with backoff; multi-unit join -- state as patterns, not hard-coded site values in shared skill stubs.
 - **Do not** duplicate requirement text only in Markdown without updating the model; sync **`outputs/**/10-requirements-traceability.md`** after model change.
 - **Boilerplate:** state a line every requirement would repeat once, in one requirement, and cite its requirementId.
 - **Satisfy:** a design claim that still needs a verify; never proof it was built.

@@ -1,7 +1,7 @@
 ---
 name: sysml-behaviour-generator
 description: >-
-  Load when writing or extending a behaviour-*.sysml package: state machines (states, transitions, events), actions, and lifecycle patterns such as power-cycle recovery, reconnect, sticky DHCP, multi-edge join, or ordered commissioning.
+  Load when writing or extending a behaviour-*.sysml package: state machines (states, transitions, events), actions, and lifecycle patterns such as power-cycle recovery, reconnect, multi-unit join, or ordered startup.
 metadata:
   pattern: generator
   output-format: sysml
@@ -12,7 +12,7 @@ token_guardrails: |
   - Ask for missing names/events before generating large state machines.
   - After inserting behaviour: SysML v2 MCP validate; update root imports and config load order if new file.
   - Load references/behaviour-style-guide.md when generating; avoid pasting full OMG examples into chat.
-  - Prefer generic patterns (sticky MAC reservation, ordered commissioning, reconnect backoff) -- do not hard-code site IPs in skill stubs.
+  - Prefer generic patterns (ordered startup, reconnect backoff) -- do not hard-code site addresses in stubs.
   - After substantive .sysml changes: sync outputs/diagrams when the user wants operator flows.
 ---
 
@@ -32,12 +32,12 @@ token_guardrails: |
    - **`action def`** when the project uses named actions for operator or host sequences.
    - **`doc`** on `state def` and each material state.
 
-4. **Plant / multi-edge patterns (when user asks)** — Prefer reusable patterns (no site-specific addresses in stubs):
-   - **Ordered commissioning** — DHCP / sticky reservations → transport ready → switch visibility → inventory table commit.
-   - **Sticky DHCP** — reserved MAC keeps IPv4 across reconnect; guest pool for unknown bring-up only; promote guest → reservation.
-   - **Power-down / power-up** — link down → renew/rebind → MQTT reconnect (backoff) → resume; inventory rows persist.
-   - **Multi-edge join** — per-site bands / role offsets; many edge actors join the same plant LAN and MQTT namespace.
-   Cross-link parent requirementIds in **doc**; ask **sysml-requirements** to **refine** / **derive** children when new obligations appear.
+4. **Lifecycle patterns (when user asks)** — Prefer reusable patterns (no site-specific values in stubs):
+   - **Ordered startup** — self-test → calibration → link ready → ready.
+   - **Reconnect** — link lost → retry with backoff → resume.
+   - **Power-down / power-up** — save state → power off → restore → resume.
+   - **Multi-unit join** — each unit announces itself, gets an identity and a role.
+   Cross-link parent requirementIds in **doc**; ask **sysml-requirements** for nested child requirements (or `:>`) when new obligations appear.
 
 5. **Integrate** — Root imports behaviour **after** deploy; **`config.yaml`** entry before root if new file ([sysml-modeling-workflow](../sysml-modeling-workflow/SKILL.md)).
 
@@ -45,12 +45,12 @@ token_guardrails: |
 
 7. **Verify** — **sysml-v2 MCP validate** if connected (else Grep/Read review). **Preview** state diagram only if user asked.
 
-8. **Outputs** — Align behaviour sections and, for commissioning/setup, **`outputs/diagrams/`** plant-setup style flowcharts (**sysml-outputs**).
+8. **Outputs** — Align behaviour sections and, for startup/recovery, **`outputs/diagrams/`** flowcharts (**sysml-outputs**).
 
 ## Pairing
 
 - **sysml-software** — software parts that host behaviour.
 - **sysml-connections** — logical software connections when behaviour drives data flow.
-- **sysml-requirements** — nested usage or `:>` commissioning or power-cycle children.
+- **sysml-requirements** — nested child requirements (or `:>`) for startup or power-cycle behaviour.
 
 **Repo:** [sysml-modeling-workflow](../sysml-modeling-workflow/SKILL.md) · Example: the target project's `behaviour-*.sysml`

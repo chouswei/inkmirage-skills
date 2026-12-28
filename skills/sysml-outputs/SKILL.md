@@ -59,14 +59,14 @@ This skill should help the report read cleanly, not just stay mechanically synce
    - **Traceability:** part usage names and **exact `link*` edge labels** from deploy (and nested PCBA def for `linkMcuTo*` / `linkPowerTo*`).
    - **Clarity:** prefer one labeled edge per block pair in overview diagrams; collapse repeated channels into a single summary edge when the channel list is already captured in the caption or table.
    - **Mounted controller rule:** if the controller is on a HAT or carrier, show only the physical HAT-to-controller links in the interconnect figure; keep software telemetry links in text or a software-flow diagram.
-   - **Layers:** separate **core LAN**, **field uplink**, and **station / edge chains** in distinct subgraphs or vertical bands.
+   - **Layers:** separate **control room**, **cabinet uplink**, and **station chains** in distinct subgraphs or vertical bands.
    - **Labels:** short on arrows; expand in a **legend** line or the **Connections** table (SysML `link*` names).
-   - **Scope:** split **full deploy** vs **scale-out fabric-only** mini-diagrams instead of one overloaded chart.
+   - **Scope:** split **full deploy** vs **scale-out overview** mini-diagrams instead of one overloaded chart.
    - **`%%` title** line for export/diff identity.
-   - **Optional:** `classDef` for office vs field vs terminal; directed `-->` from switch to field legs where it aids reading.
+   - **Optional:** `classDef` for control room vs cabinet vs station; directed `-->` from controller to stations where it aids reading.
    - **Validate AFTER edit:** Run `mmdc -i <diagram>.mmd` to catch parse errors before rendering or export. **Fix all errors before finalizing.**
 
-3b. **Commissioning / plant-setup diagrams** — When behaviour defines ordered setup or power-cycle recovery, add or refresh a flowchart under **`outputs/diagrams/`** (e.g. **`plant-setup-flow.md`**): steps from the model (sticky reservation → transport → switch visibility → inventory commit); cite parent and nested requirementIds / action names; **no invented architecture** in the diagram alone. Keep site addresses out of **shared** skill templates -- diagrams may mirror the project's modelled examples.
+3b. **Startup / recovery diagrams** — When behaviour defines an ordered startup or power-cycle recovery, add or refresh a flowchart under **`outputs/diagrams/`** (e.g. **`startup-flow.md`**): steps from the model; cite parent and nested requirementIds / action names; **no invented architecture** in the diagram alone. Keep site addresses out of shared templates.
 4. **SysML diagrams** — **SysML v2 MCP preview** for structural sanity; **not** **visualizeFile** / **visualize.py** unless user explicitly asks ([mcp-rules](../sysml-reference/references/mcp-rules.md)).
 
 5. **Optional HTML IBD** — If the project defines `ibd_html_path` in `config.yaml`, run `visualize.py --diagram ibd --format html` after deploy edits so **generated** Mermaid matches the model; align **manual** diagrams in `.md` per step 3.

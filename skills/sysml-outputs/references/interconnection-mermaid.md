@@ -11,22 +11,22 @@ Use when updating **deployment-aligned** diagrams: part tree companions, **flowc
 1. **Model is the label source** — Before drawing, load **[sysml-outputs](../../sysml-outputs/SKILL.md)** and inventory its connections; build a placement graph ordered by node degree (`config.yaml` → `deployment_part` → `rg connection link` in deploy; Markdown `DiagramPlan`). Node titles = **part usage names**; canvas edge labels = short tokens; full `link*` in legend.
 
 2. **Layer by topology** — Typical **top-to-bottom** bands:
-   - **Office / core LAN** — router, hosts that attach only there (dashboard, MQTT broker, NAS, operator PC, …).
-   - **Field** — access switch and **uplink** to the operator PC (often SFP, distinct from router→switch routing).
-   - **Plant / tank / edge** — parallel **LAN path** vs **CAM path** (or other field legs), fed by **separate switch ports** (e.g. `poeEthernet2` / `poeEthernet3`).
+   - **Control room** — server and operator workstation.
+   - **Cabinet** — controller, power supply and the uplink to the control room.
+   - **Stations** — sensor and actuator chains, one per controller port.
 
-   Separating layers stops office, field uplink, and station I/O from visually collapsing into one undifferentiated cluster.
+   Separating layers stops control room, cabinet and station I/O from visually collapsing into one undifferentiated cluster.
 
-3. **Short on the canvas, long in the legend** — Edge labels: **one SysML link id** or short token per edge (`linkPduToControlPcba5V`, `UART`, `Ethernet`). No `\n` or Unicode (`→`) inside `\|edge labels\|`. Bind notes, uart map, and `5V/12V` detail go in caption or connections table.
-   - Prefer parser-safe ASCII; use the legend for port lists and wildcards (`linkPcbaToSensor*`).
+3. **Short on the canvas, long in the legend** — Edge labels: **one SysML link id** or short token per edge (`linkPsuToController24V`, `UART`, `Ethernet`). No `\n` or Unicode (`→`) inside `\|edge labels\|`. Bind notes, uart map, and `5V/12V` detail go in caption or connections table.
+   - Prefer parser-safe ASCII; use the legend for port lists and wildcards (`linkControllerToSensor*`).
 
 4. **One diagram ≈ one question** — Example split:
-   - Full **single-tank** deploy: core + field + both field chains.
-   - **Scale-out** office fabric only: router + shared services + N workstations + N field switches — **omit** per-tank M12 stacks to avoid clutter.
+   - Full **single-station** deploy: control room, cabinet and one station chain.
+   - **Scale-out** overview only: server, N workstations and N cabinets — **omit** per-station wiring to avoid clutter.
 
-5. **Optional `classDef`** — Color **office / field / terminal** nodes for quick scanning; keep semantics in the model, not only in color.
+5. **Optional `classDef`** — Color **control room / cabinet / station** nodes for quick scanning; keep semantics in the model, not only in color.
 
-6. **Directed edges where they help** — From the field switch **down** to each field leg, `-->` can read clearer than bidirectional `<-->` for “fan-out.” Script-generated IBD HTML may still use `<-->` for grouped SysML edges; **semantics** stay the same.
+6. **Directed edges where they help** — From the cabinet controller **down** to each station, `-->` can read clearer than bidirectional `<-->` for “fan-out.” Script-generated IBD HTML may still use `<-->` for grouped SysML edges; **semantics** stay the same.
 
 7. **Title comment** — First line `%% <Project> – <deploymentPart> (<scope>)` so exports and diffs stay identifiable.
 
@@ -34,7 +34,7 @@ Use when updating **deployment-aligned** diagrams: part tree companions, **flowc
 
 ## Preview compatibility (Cursor / GitHub / older Mermaid)
 
-Some **embedded** Markdown previews ship an **older Mermaid** build. **Nested subgraphs** (e.g. tank region containing LAN/CAM columns) and **Unicode** in labels are valid in current Mermaid and pass **`mmdc`**, but a preview may still error.
+Some **embedded** Markdown previews ship an **older Mermaid** build. **Nested subgraphs** (e.g. a station region containing sensor and actuator columns) and **Unicode** in labels are valid in current Mermaid and pass **`mmdc`**, but a preview may still error.
 
 **Prefer keeping** the nested structure when it matches the topology; do not flatten solely for the preview.
 
@@ -46,7 +46,7 @@ The open repo's own Mermaid rules still apply.
 
 - [ ] **[sysml-outputs](../../sysml-outputs/SKILL.md)** pipeline followed; Markdown `DiagramPlan` before fenced block
 - [ ] Part names / ports match **deploy** (grep `connection` / `part` lines).
-- [ ] Spare router / switch ports and **site convention** bullets in `Network::*` **doc** match if you cite them.
+- [ ] Spare ports and **site convention** bullets in part **doc** match if you cite them.
 - [ ] Legend or **Connections** table lists SysML **link** names where operators need traceability.
 - [ ] Edge labels: single-line ASCII, no `\n` / `→` in `\|...\|`.
 - [ ] `mmdc` validation if the project renders diagrams in CI or the user asked for PNG/SVG export (`mermaid` / `mmdc`).

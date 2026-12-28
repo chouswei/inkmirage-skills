@@ -6,15 +6,15 @@
 
 ## Layer bands (flowchart TB)
 
-Typical top-to-bottom separation — use **`subgraph`** so office, field, and plant do not collapse into one cluster:
+Typical top-to-bottom separation — use **`subgraph`** so control room, cabinet and stations do not collapse into one cluster:
 
 | Band | Examples | Notes |
 |------|----------|-------|
-| **Core / office LAN** | `topLevelNetworkSwitch`, `mqttBroker`, `industrialPc` | Site router as hub; spokes inside subgraph |
-| **Field uplink** | Panel switch port 5 → core | Declare **last**; only `rank_span > 1` |
-| **Plant / edge** | Power chain, valve, imaging light | One intent per figure when possible |
+| **Control room** | `dataServer`, `operatorPc` | Server as hub; spokes inside subgraph |
+| **Cabinet uplink** | Controller to server | Declare **last**; only `rank_span > 1` |
+| **Stations** | Power chain, fan, sensor | One intent per figure when possible |
 
-**Directed edges:** `-->` for power chains and switch fan-out; `---` for symmetric L2 attachment when direction does not matter.
+**Directed edges:** `-->` for power chains and controller fan-out; `---` for symmetric bus attachment when direction does not matter.
 
 ---
 
@@ -22,8 +22,8 @@ Typical top-to-bottom separation — use **`subgraph`** so office, field, and pl
 
 | On canvas | In legend / Connections table |
 |-----------|--------------------------------|
-| `P1`, `P2`, `eth1`, `24 V`, `HDMI` | Full `linkEdgePcToPanelSwitchPort2`, port paths |
-| Part usage id (`panelSwitch`) | Optional type / de-facto in caption |
+| `P1`, `P2`, `eth1`, `24 V`, `HDMI` | Full `linkControllerToServerEth1`, port paths |
+| Part usage id (`controller`) | Optional type / de-facto in caption |
 | `bind` | Dotted edge `-.->` + note in table |
 
 **Parser safety:** no `\n`, `→`, `—` inside `\|edge labels\|`.
@@ -34,11 +34,11 @@ Typical top-to-bottom separation — use **`subgraph`** so office, field, and pl
 
 | Figure scope | Example |
 |--------------|---------|
-| Panel L2 + HMI | `<site>-edgeside-panel-eth` |
-| Plant power + valve | `<site>-edgeside-plant-power` |
-| PCBA internal | `<site>-relay-pcba-internal` |
-| System L2 edge + core | `<site>-ethernet-interconnection` |
-| Scale-out fabric only | Core + N field switches — omit per-tank stacks |
+| Cabinet network + HMI | `<site>-cabinet-ethernet` |
+| Station power + fan | `<site>-station-power` |
+| PCBA internal | `<site>-fan-driver-internal` |
+| Whole system network | `<site>-ethernet-interconnection` |
+| Scale-out overview only | Server + N cabinets — omit per-station wiring |
 
 Split when: mixed `typedBy` families, `|nodes| > 6`, or `max(degree) > 6`.
 
@@ -48,10 +48,10 @@ Split when: mixed `typedBy` families, `|nodes| > 6`, or `max(degree) > 6`.
 
 | Layer | Source | In diagram |
 |-------|--------|------------|
-| Deploy boundary | `deploy-*.sysml` composite | Harness, PSU, valve field links |
-| On-board | `part def ExampleRelayChainPcba` | Coil/contact path inside `subgraph` |
+| Deploy boundary | `deploy-*.sysml` composite | Harness, PSU, fan field links |
+| On-board | `part def ExampleFanDriverPcba` | Gate-drive path inside `subgraph` |
 
-Do not merge deploy `linkRelayControllerGpio40ToRelayChainHarness` with internal `linkMcuCoilToBufferLogicIn` without showing the PCBA boundary.
+Do not merge deploy `linkControllerToFanHarness` with internal `linkMcuToGateDriver` without showing the PCBA boundary.
 
 ---
 
@@ -69,7 +69,7 @@ Both must agree on **who connects to whom** and **which port**.
 
 ## Optional styling
 
-- `classDef` for office / field / terminal (semantics still in model)
+- `classDef` for control room / cabinet / station (semantics still in model)
 - `%%{init: ...}%%` for `fontSize`, `nodeSpacing`, `rankSpacing` — match project siblings
 - Themed SVG export: any theming tool, **after** `mmdc` pass
 
